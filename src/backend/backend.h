@@ -1,0 +1,55 @@
+// backend.h - compute backend interface (CPU reference or Metal GPU).
+//
+// A backend owns all per-particle buffers. On Apple silicon (and trivially on CPU) they live in
+// memory shared by host and device, so the host reads and edits them in place through the
+// SharedView pointers -- no explicit copies. The only rule:
+//
+//     call synchronize() before the host touches any SharedView pointer.
+//
+// Kernel calls are asynchronous on the GPU; synchronize() submits and waits for queued work.
+#pragma once
+
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "core/topology.h"
+#include "physics/maddy_physics.h"
+
+// Host-visible pointers into backend memory (valid after upload()).
+struct SharedView {
+    Coord* r = nullptr;               // Ntot * Ntr coordinates
+    Coord* f = nullptr;               // Ntot * Ntr forces (zeroed by integrate())
+    int* gtp = nullptr;               // nucleotide state, Ntot * Ntr
+    md_u8* extra = nullptr;           // reservoir flags, Ntot * Ntr
+    int* onTubule = nullptr;          // tube membership used by the barrier term, Ntot * Ntr
+    EnergyTerms* energies = nullptr;  // filled by computeEnergies(), Ntot * Ntr
+};
+
+class Backend {
+public:
+    virtual ~Backend() = default;
+    virtual std::string name() const = 0;
+
+    // Allocates device buffers and copies parameters, topology, coordinates and RNG state.
+    virtual SharedView upload(const DeviceParams& params, const Topology& top,
+                              const std::vector<Coord>& r, const std::vector<RngState>& rng) = 0;
+
+    virtual void buildLJList() = 0;    // excluded-volume neighbour list
+    virtual void buildPairList() = 0;  // longitudinal + lateral bonds (assembly mode)
+    virtual void computeForces() = 0;
+    virtual void integrate() = 0;  // Langevin step; also clears forces
+    virtual void computeEnergies() = 0;
+
+    // Waits until all queued work has finished; afterwards SharedView data is current.
+    virtual void synchronize() = 0;
+};
+
+std::unique_ptr<Backend> createCpuBackend();
+std::unique_ptr<Backend> createMetalBackend();  // dies if Metal is unavailable
+
+// Creates the backend named "cpu" or "metal".
+std::unique_ptr<Backend> createBackend(const std::string& name);
+
+// Seeds 2 * Ntot * Ntr independent Hybrid Taus streams from one integer seed (as the original).
+std::vector<RngState> makeRngStates(int seed, int count);

@@ -1,0 +1,721 @@
+// maddy_physics.h
+//
+// The MADDY force field, integrator and random-number generator, written once and compiled
+// twice: as plain C++ (CPU backend, host tools, tests) and as Metal Shading Language (the GPU
+// backend concatenates this file into its kernel source at build time).
+//
+// Rules for this file, so that it stays valid in both languages:
+//   * no includes outside the guarded block below, no std:: calls, no doubles, no bool fields
+//     in shared structs;
+//   * pointers to buffers carry MD_DEVICE, the parameter block carries MD_CONSTANT, and
+//     references to locals carry MD_THREAD;
+//   * every per-particle "kernel body" is a function md_*(p, ...) that handles one particle
+//     index p in [0, Ntot * Ntr). Backends only loop (CPU) or dispatch (Metal) over p.
+//
+// Physics is a faithful port of the original CUDA kernels in compute_cuda.cu (Klyshko,
+// Zhmurov). The large hand-expanded expressions of the original were rewritten in matrix form;
+// they are algebraically identical (see tests/compare_reference.md for the numerical check).
+// Known quirks of the original are preserved on purpose and marked "ORIGINAL BEHAVIOUR".
+
+#pragma once
+
+#if defined(__METAL_VERSION__)
+#include <metal_stdlib>
+using namespace metal;
+#define MD_DEVICE device
+#define MD_CONSTANT constant
+#define MD_THREAD thread
+#define MD_INLINE inline
+typedef uint md_uint;
+typedef uchar md_u8;
+#define MD_SIN(x) sin(x)
+#define MD_COS(x) cos(x)
+#define MD_EXP(x) exp(x)
+#define MD_LOG(x) log(x)
+#define MD_SQRT(x) sqrt(x)
+#define MD_FABS(x) abs(x)
+#define MD_IABS(x) abs(x)
+MD_INLINE float md_uint_as_float(md_uint u) {
+    return as_type<float>(u);
+}
+#else
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#define MD_DEVICE
+#define MD_CONSTANT
+#define MD_THREAD
+#define MD_INLINE inline
+typedef uint32_t md_uint;
+typedef uint8_t md_u8;
+#define MD_SIN(x) std::sin(x)
+#define MD_COS(x) std::cos(x)
+#define MD_EXP(x) std::exp(x)
+#define MD_LOG(x) std::log(x)
+#define MD_SQRT(x) std::sqrt(x)
+#define MD_FABS(x) std::fabs(x)
+#define MD_IABS(x) std::abs(x)
+MD_INLINE float md_uint_as_float(md_uint u) {
+    float f;
+    std::memcpy(&f, &u, sizeof(f));
+    return f;
+}
+#endif
+
+// ---------------------------------------------------------------------------------------------
+// Model constants (units: nm, ps, kcal/mol)
+// ---------------------------------------------------------------------------------------------
+#define MD_PI 3.14159265358979323846f
+#define MD_R_MT 8.12f         // microtubule radius
+#define MD_R_MON 2.0f         // monomer radius
+#define MD_LJ_CUTOFF 6.0f     // cutoff of the repulsive LJ term
+#define MD_ANGLE_CUTOFF 1.0f  // bending terms act only while the bond length is below this
+#define MD_PAIR_CUTOFF 2.5f   // distance at which long./lat. bonds are (re)assigned
+#define MD_ZERO_INDEX 999999  // sentinel standing for particle 0 in signed lateral lists
+#define MD_MAX_TRAJ 128       // max trajectories per run (size of DeviceParams::zs)
+#define MD_KB 0.0019872041f   // kcal/(mol K)
+#define MD_PF_NUMBER 13
+#define MD_ANG_THRES 1.0f
+#define MD_R_THRES (MD_R_MON * 8.0f)
+
+// ---------------------------------------------------------------------------------------------
+// Shared data layouts (identical in C++ and MSL: only 4-byte scalars)
+// ---------------------------------------------------------------------------------------------
+
+// Position and Euler orientation of one monomer. The rotation is M = Rz(psi) Ry(theta) Rx(fi).
+struct Coord {
+    float x, y, z;
+    float fi, theta, psi;
+    float w;  // unused padding, kept for layout compatibility with the original code
+};
+
+// Per-particle energy terms (summed and halved on the host; pairs are counted twice).
+struct EnergyTerms {
+    float harm, lng, lat, psi, fi, theta, lj;
+};
+
+struct RngState {
+    md_uint x, y, z, w;
+};
+
+struct Float4 {
+    float x, y, z, w;
+};
+
+// Everything the kernels need to know. Filled on the host from Parameters.
+struct DeviceParams {
+    int Ntot;  // particles per trajectory
+    int Ntr;   // trajectories
+    int maxHarmonic, maxLongitudinal, maxLateral, maxLJ;
+
+    float dt, gammaR, gammaTheta, varR, varTheta, alpha, freezeTemp;
+
+    float C;  // intra-dimer harmonic constant
+    float B_psi, B_fi, B_theta, psi0, fi0, theta0_gtp, theta0_gdp;
+    float A_long, D_long, A_lat, D_lat, seamCoeff;
+
+    int barrier;
+    float aBarrLong, rBarrLong, wBarrLong, aBarrLat, rBarrLat, wBarrLat;
+
+    int ljOn, ljRegularization;
+    float ljScale, ljSigma6, ljPairsCutoff;
+
+    int wallOn;
+    float repEps, repR, repLeftBorder;
+    float zs[MD_MAX_TRAJ];  // per-trajectory height of the confining cylinder
+};
+
+// Buffer binding slots, shared by the Metal kernels and the Metal host code.
+#define MD_BUF_PARAMS 0
+#define MD_BUF_R 1
+#define MD_BUF_F 2
+#define MD_BUF_HARMONIC_COUNT 3
+#define MD_BUF_HARMONIC 4
+#define MD_BUF_LONG_COUNT 5
+#define MD_BUF_LONG 6
+#define MD_BUF_LAT_COUNT 7
+#define MD_BUF_LAT 8
+#define MD_BUF_LJ_COUNT 9
+#define MD_BUF_LJ 10
+#define MD_BUF_FIXED 11
+#define MD_BUF_EXTRA 12
+#define MD_BUF_MON_TYPE 13
+#define MD_BUF_GTP 14
+#define MD_BUF_ON_TUBULE 15
+#define MD_BUF_RNG 16
+#define MD_BUF_ENERGIES 17
+#define MD_BUF_COUNT 18
+
+// ---------------------------------------------------------------------------------------------
+// Small vector / matrix helpers
+// ---------------------------------------------------------------------------------------------
+struct V3 {
+    float x, y, z;
+};
+MD_INLINE V3 v3(float x, float y, float z) {
+    V3 v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    return v;
+}
+MD_INLINE V3 v3_add(V3 a, V3 b) {
+    return v3(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+MD_INLINE V3 v3_sub(V3 a, V3 b) {
+    return v3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+MD_INLINE float v3_dot(V3 a, V3 b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+MD_INLINE float md_sq(float x) {
+    return x * x;
+}
+
+// 3x3 matrix stored as rows.
+struct M33 {
+    V3 r0, r1, r2;
+};
+MD_INLINE M33 m33(V3 r0, V3 r1, V3 r2) {
+    M33 m;
+    m.r0 = r0;
+    m.r1 = r1;
+    m.r2 = r2;
+    return m;
+}
+MD_INLINE V3 md_rotate(M33 m, V3 a) {
+    return v3(v3_dot(m.r0, a), v3_dot(m.r1, a), v3_dot(m.r2, a));
+}
+
+// Rotation matrix M = Rz(psi) Ry(theta) Rx(fi) of a monomer and its derivatives w.r.t. the
+// three Euler angles.
+struct Frame {
+    M33 m, dfi, dtheta, dpsi;
+};
+
+MD_INLINE Frame md_frame(float fi, float theta, float psi) {
+    const float cf = MD_COS(fi), sf = MD_SIN(fi);
+    const float ct = MD_COS(theta), st = MD_SIN(theta);
+    const float cp = MD_COS(psi), sp = MD_SIN(psi);
+    Frame F;
+    F.m =
+        m33(v3(cp * ct, cp * st * sf - sp * cf, cp * st * cf + sp * sf),
+            v3(sp * ct, sp * st * sf + cp * cf, sp * st * cf - cp * sf), v3(-st, ct * sf, ct * cf));
+    F.dfi =
+        m33(v3(0.0f, cp * st * cf + sp * sf, -cp * st * sf + sp * cf),
+            v3(0.0f, sp * st * cf - cp * sf, -sp * st * sf - cp * cf), v3(0.0f, ct * cf, -ct * sf));
+    F.dtheta = m33(v3(-cp * st, cp * ct * sf, cp * ct * cf),
+                   v3(-sp * st, sp * ct * sf, sp * ct * cf), v3(-ct, -st * sf, -st * cf));
+    F.dpsi = m33(v3(-sp * ct, -sp * st * sf - cp * cf, -sp * st * cf + cp * sf),
+                 v3(cp * ct, cp * st * sf - sp * cf, cp * st * cf + sp * sf), v3(0.0f, 0.0f, 0.0f));
+    return F;
+}
+
+// Rotation only (no derivatives), for neighbours.
+MD_INLINE V3 md_rotate_euler(float fi, float theta, float psi, V3 a) {
+    const float cf = MD_COS(fi), sf = MD_SIN(fi);
+    const float ct = MD_COS(theta), st = MD_SIN(theta);
+    const float cp = MD_COS(psi), sp = MD_SIN(psi);
+    return v3(cp * ct * a.x + (cp * st * sf - sp * cf) * a.y + (cp * st * cf + sp * sf) * a.z,
+              sp * ct * a.x + (sp * st * sf + cp * cf) * a.y + (sp * st * cf - cp * sf) * a.z,
+              -st * a.x + ct * sf * a.y + ct * cf * a.z);
+}
+
+MD_INLINE V3 md_pos(Coord c) {
+    return v3(c.x, c.y, c.z);
+}
+
+// Geometry of one site-site bond: site a on particle i, site b on particle j (body frames).
+//   d    = (r_i + M_i a) - (r_j + M_j b)
+//   dist = |d|
+//   grad = d(dist^2 / 2) / d(x_i, y_i, z_i, fi_i, theta_i, psi_i)
+// Every bonded term of the model is U(dist), so its force on i is -(dU/ddist / dist) * grad.
+struct SiteBond {
+    float dist;
+    float gx, gy, gz, gfi, gtheta, gpsi;
+};
+
+MD_INLINE SiteBond md_site_bond(Coord ri, Frame Fi, V3 a, Coord rj, V3 b) {
+    const V3 si = md_rotate(Fi.m, a);
+    const V3 sj = md_rotate_euler(rj.fi, rj.theta, rj.psi, b);
+    const V3 d = v3_sub(v3_add(md_pos(ri), si), v3_add(md_pos(rj), sj));
+    SiteBond s;
+    s.dist = MD_SQRT(v3_dot(d, d));
+    s.gx = d.x;
+    s.gy = d.y;
+    s.gz = d.z;
+    s.gfi = v3_dot(d, md_rotate(Fi.dfi, a));
+    s.gtheta = v3_dot(d, md_rotate(Fi.dtheta, a));
+    s.gpsi = v3_dot(d, md_rotate(Fi.dpsi, a));
+    return s;
+}
+
+// Distance only, both frames from Euler angles (used by the neighbour search).
+MD_INLINE float md_site_distance(Coord ri, V3 a, Coord rj, V3 b) {
+    const V3 si = md_rotate_euler(ri.fi, ri.theta, ri.psi, a);
+    const V3 sj = md_rotate_euler(rj.fi, rj.theta, rj.psi, b);
+    const V3 d = v3_sub(v3_add(md_pos(ri), si), v3_add(md_pos(rj), sj));
+    return MD_SQRT(v3_dot(d, d));
+}
+
+// Longitudinal (and intra-dimer) sites sit on the monomer axis: +R on i and -R on j, where the
+// sign of R comes from the bond list (see md_decode_axial).
+MD_INLINE V3 md_axial_site(float R) {
+    return v3(0.0f, 0.0f, R);
+}
+
+// The two lateral sites of a monomer.
+MD_INLINE V3 md_lateral_site1() {
+    return v3(0.5f * MD_R_MT * (MD_COS(2.0f * MD_PI / 13.0f) - 1.0f),
+              0.5f * MD_R_MT * MD_SIN(2.0f * MD_PI / 13.0f), -3.0f * MD_R_MON / 13.0f);
+}
+MD_INLINE V3 md_lateral_site2() {
+    return v3(0.5f * MD_R_MT * (MD_COS(2.0f * MD_PI / 13.0f) - 1.0f),
+              -0.5f * MD_R_MT * MD_SIN(2.0f * MD_PI / 13.0f), 3.0f * MD_R_MON / 13.0f);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Potentials
+// ---------------------------------------------------------------------------------------------
+MD_INLINE float md_dmorse(float D, float a, float x) {
+    const float e = MD_EXP(-a * x);
+    return 2.0f * a * D * (1.0f - e) * e;
+}
+MD_INLINE float md_morse(float D, float a, float x) {
+    const float e = MD_EXP(-a * x);
+    return D * (1.0f - e) * (1.0f - e) - D;
+}
+MD_INLINE float md_dbarrier(float a, float r, float w, float x) {
+    return -a * MD_EXP(-(x - r) * (x - r) / (2.0f * w * w)) * (x - r) / (w * w);
+}
+MD_INLINE float md_barrier(float a, float r, float w, float x) {
+    return a * MD_EXP(-(x - r) * (x - r) / (2.0f * w * w));
+}
+
+// Accumulator for generalized forces on one particle.
+struct GenForce {
+    float x, y, z, fi, theta, psi;
+};
+
+MD_INLINE void md_add_bond_force(MD_THREAD GenForce& f, float k, SiteBond s) {
+    // k = dU/ddist / dist (or C for the harmonic spring)
+    f.x -= k * s.gx;
+    f.y -= k * s.gy;
+    f.z -= k * s.gz;
+    f.fi -= k * s.gfi;
+    f.theta -= k * s.gtheta;
+    f.psi -= k * s.gpsi;
+}
+
+// Signed neighbour lists encode which site is used. These helpers decode them exactly like the
+// original kernels did.
+//   harmonic & longitudinal: entry < 0 -> R = +r_mon, |entry| is the index; otherwise R = -r_mon.
+//   lateral: entry <= 0 -> swapped sites; +-MD_ZERO_INDEX stands for particle 0.
+MD_INLINE int md_decode_axial(int entry, MD_THREAD float& R) {
+    if (entry < 0) {
+        R = MD_R_MON;
+        return -entry;
+    }
+    R = -MD_R_MON;
+    return entry;
+}
+
+MD_INLINE int md_decode_lateral(int entry, MD_THREAD V3& a, MD_THREAD V3& b) {
+    int j;
+    if (entry <= 0) {
+        j = MD_IABS(entry);
+        a = md_lateral_site1();
+        b = md_lateral_site2();
+    } else {
+        j = entry;
+        a = md_lateral_site2();
+        b = md_lateral_site1();
+    }
+    if (j == MD_ZERO_INDEX) j = 0;
+    return j;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Kernel bodies
+// ---------------------------------------------------------------------------------------------
+
+// Forces and torques on particle p.
+MD_INLINE void md_compute_force(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE const Coord* r,
+                                MD_DEVICE Coord* f, MD_DEVICE const int* harmonicCount,
+                                MD_DEVICE const int* harmonic, MD_DEVICE const int* longCount,
+                                MD_DEVICE const int* longList, MD_DEVICE const int* latCount,
+                                MD_DEVICE const int* latList, MD_DEVICE const int* ljCount,
+                                MD_DEVICE const int* ljList, MD_DEVICE const md_u8* extra,
+                                MD_DEVICE const int* monType, MD_DEVICE const int* gtp,
+                                MD_DEVICE const int* onTubule) {
+    const int ind = p % P.Ntot;
+    const int traj = p / P.Ntot;
+    if (ind >= P.Ntot || traj >= P.Ntr) return;
+    if (extra[p]) return;
+
+    const int base = traj * P.Ntot;
+    const Coord ri = r[p];
+    const Frame Fi = md_frame(ri.fi, ri.theta, ri.psi);
+    GenForce acc;
+    acc.x = acc.y = acc.z = acc.fi = acc.theta = acc.psi = 0.0f;
+
+    // Intra-dimer harmonic spring + bending.
+    for (int k = 0; k < harmonicCount[ind]; k++) {
+        float R;
+        const int j = md_decode_axial(harmonic[P.maxHarmonic * ind + k], R);
+        const Coord rj = r[j + base];
+        const SiteBond s = md_site_bond(ri, Fi, md_axial_site(R), rj, md_axial_site(-R));
+        md_add_bond_force(acc, P.C, s);
+
+        if (s.dist < MD_ANGLE_CUTOFF) {
+            const float psiji = rj.psi - ri.psi, fiji = rj.fi - ri.fi,
+                        thetaji = rj.theta - ri.theta;
+            // ORIGINAL BEHAVIOUR: intra-dimer theta0 follows this monomer's own nucleotide.
+            const float theta0 = (gtp[p] == 1) ? P.theta0_gtp : P.theta0_gdp;
+            if (R > 0.0f) {
+                acc.psi += P.B_psi * MD_SIN(psiji - P.psi0);
+                acc.fi += P.B_fi * MD_SIN(fiji - P.fi0);
+                acc.theta += P.B_theta * MD_SIN(thetaji - theta0);
+            } else {
+                acc.psi -= P.B_psi * MD_SIN(-psiji - P.psi0);
+                acc.fi -= P.B_fi * MD_SIN(-fiji - P.fi0);
+                acc.theta -= P.B_theta * MD_SIN(-thetaji - theta0);
+            }
+        }
+    }
+
+    // Longitudinal Morse bonds between dimers + bending.
+    for (int k = 0; k < longCount[p]; k++) {
+        float R;
+        const int j = md_decode_axial(longList[P.maxLongitudinal * p + k], R);
+        const Coord rj = r[j + base];
+        const SiteBond s = md_site_bond(ri, Fi, md_axial_site(R), rj, md_axial_site(-R));
+
+        float dUdr = (s.dist == 0.0f) ? 0.0f : md_dmorse(P.D_long, P.A_long, s.dist) / s.dist;
+        if (P.barrier && onTubule[p] == 0 && onTubule[j + base] == 0 && s.dist != 0.0f) {
+            dUdr += md_dbarrier(P.aBarrLong, P.rBarrLong, P.wBarrLong, s.dist) / s.dist;
+        }
+        md_add_bond_force(acc, dUdr, s);
+
+        if (s.dist < MD_ANGLE_CUTOFF) {
+            const float psiji = rj.psi - ri.psi, fiji = rj.fi - ri.fi,
+                        thetaji = rj.theta - ri.theta;
+            // ORIGINAL BEHAVIOUR: the inter-dimer angle follows the monomer with the larger z.
+            const int last = (ri.z > rj.z) ? p : (j + base);
+            const float theta0 = (gtp[last] == 1) ? P.theta0_gtp : P.theta0_gdp;
+            if (R > 0.0f) {
+                acc.psi += P.B_psi * MD_SIN(psiji - P.psi0);
+                acc.fi += P.B_fi * MD_SIN(fiji - P.fi0);
+                acc.theta += P.B_theta * MD_SIN(thetaji - theta0);
+            } else {
+                acc.psi -= P.B_psi * MD_SIN(-psiji - P.psi0);
+                acc.fi -= P.B_fi * MD_SIN(-fiji - P.fi0);
+                acc.theta -= P.B_theta * MD_SIN(-thetaji - theta0);
+            }
+        }
+    }
+
+    // Lateral Morse bonds (weaker across the seam).
+    for (int k = 0; k < latCount[p]; k++) {
+        V3 a, b;
+        const int j = md_decode_lateral(latList[P.maxLateral * p + k], a, b);
+        const Coord rj = r[j + base];
+        const SiteBond s = md_site_bond(ri, Fi, a, rj, b);
+
+        float dUdr = 0.0f;
+        if (s.dist != 0.0f) {
+            const float D = (monType[ind] != monType[j]) ? P.D_lat / P.seamCoeff : P.D_lat;
+            dUdr = md_dmorse(D, P.A_lat, s.dist) / s.dist;
+        }
+        if (P.barrier && onTubule[p] == 0 && onTubule[j + base] == 0 && s.dist != 0.0f) {
+            dUdr += md_dbarrier(P.aBarrLat, P.rBarrLat, P.wBarrLat, s.dist) / s.dist;
+        }
+        md_add_bond_force(acc, dUdr, s);
+    }
+
+    // Repulsive 1/r^6 excluded volume between centres.
+    if (P.ljOn) {
+        for (int k = 0; k < ljCount[p]; k++) {
+            const int j = ljList[P.maxLJ * p + k];
+            const Coord rj = r[j + base];
+            const float dx = ri.x - rj.x, dy = ri.y - rj.y, dz = ri.z - rj.z;
+            const float dr = MD_SQRT(dx * dx + dy * dy + dz * dz);
+            if (dr < MD_LJ_CUTOFF) {
+                const float dr2 = dr * dr, dr4 = dr2 * dr2;
+                float df = 6.0f / (dr4 * dr4);
+                if (P.ljRegularization &&
+                    P.ljScale * P.ljSigma6 * df * dr > P.gammaR * MD_R_MON / P.dt) {
+                    df = P.gammaR * MD_R_MON / (P.dt * dr * P.ljScale * P.ljSigma6);
+                }
+                acc.x += P.ljScale * P.ljSigma6 * df * dx;
+                acc.y += P.ljScale * P.ljSigma6 * df * dy;
+                acc.z += P.ljScale * P.ljSigma6 * df * dz;
+            }
+        }
+    }
+
+    // Confining cylinder.
+    if (P.wallOn) {
+        if (ri.z < P.repLeftBorder) {
+            acc.z += P.repEps * MD_FABS(ri.z - P.repLeftBorder);
+        } else if (ri.z > P.zs[traj] + P.repLeftBorder) {
+            acc.z += -P.repEps * MD_FABS(ri.z - (P.zs[traj] + P.repLeftBorder));
+        }
+        const float rad2 = ri.x * ri.x + ri.y * ri.y;
+        if (rad2 > P.repR * P.repR) {
+            const float rad = MD_SQRT(rad2);
+            const float coeff = -P.repEps * (rad - P.repR);
+            acc.x += ri.x / rad * coeff;
+            acc.y += ri.y / rad * coeff;
+        }
+    }
+
+    Coord out;
+    out.x = acc.x;
+    out.y = acc.y;
+    out.z = acc.z;
+    out.fi = acc.fi;
+    out.theta = acc.theta;
+    out.psi = acc.psi;
+    out.w = 0.0f;
+    f[p] = out;
+}
+
+// Rebuild longitudinal and lateral bond lists of particle p from the current geometry
+// (assembly mode). Capacity is enforced (the original wrote past the end on overflow).
+MD_INLINE void md_build_pairs(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE const Coord* r,
+                              MD_DEVICE const int* harmonic, MD_DEVICE int* longCount,
+                              MD_DEVICE int* longList, MD_DEVICE int* latCount,
+                              MD_DEVICE int* latList, MD_DEVICE const md_u8* extra,
+                              MD_DEVICE const int* monType) {
+    const int i = p % P.Ntot;
+    const int traj = p / P.Ntot;
+    if (i >= P.Ntot || traj >= P.Ntr) return;
+
+    longCount[p] = 0;
+    latCount[p] = 0;
+    if (extra[p]) return;
+
+    const int base = traj * P.Ntot;
+    const int partnerEntry = harmonic[P.maxHarmonic * i];
+    const int partner = MD_IABS(partnerEntry);
+    // ORIGINAL BEHAVIOUR: here R takes the opposite sign convention to md_decode_axial, and the
+    // stored sign below compensates for it.
+    const float R = (partnerEntry < 0) ? -MD_R_MON : MD_R_MON;
+    const Coord ri = r[p];
+
+    int nLong = 0;
+    for (int j = 0; j < P.Ntot; j++) {
+        if (monType[i] != monType[j] && partner != j) {
+            const Coord rj = r[j + base];
+            // Original geometry: d = r_j - r_i - R e_i - R e_j.
+            const float dist = md_site_distance(ri, md_axial_site(R), rj, md_axial_site(-R));
+            if (dist < MD_PAIR_CUTOFF && nLong < P.maxLongitudinal) {
+                longList[P.maxLongitudinal * p + nLong] = (partnerEntry < 0) ? j : -j;
+                nLong++;
+            }
+        }
+    }
+    longCount[p] = nLong;
+
+    const V3 s1 = md_lateral_site1(), s2 = md_lateral_site2();
+    int nLat = 0;
+    for (int j = 0; j < P.Ntot; j++) {
+        if (i != j && partner != j) {
+            const Coord rj = r[j + base];
+            for (int swapped = 1; swapped >= 0; swapped--) {
+                const float dist =
+                    swapped ? md_site_distance(ri, s1, rj, s2) : md_site_distance(ri, s2, rj, s1);
+                if (dist < MD_PAIR_CUTOFF && nLat < P.maxLateral) {
+                    const int idx = (j != 0) ? j : MD_ZERO_INDEX;
+                    latList[P.maxLateral * p + nLat] = swapped ? -idx : idx;
+                    nLat++;
+                }
+            }
+        }
+    }
+    latCount[p] = nLat;
+}
+
+// Rebuild the excluded-volume (LJ) neighbour list of particle p.
+MD_INLINE void md_build_lj(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE const Coord* r,
+                           MD_DEVICE int* ljCount, MD_DEVICE int* ljList,
+                           MD_DEVICE const md_u8* extra) {
+    const int i = p % P.Ntot;
+    const int traj = p / P.Ntot;
+    if (i >= P.Ntot || traj >= P.Ntr) return;
+    ljCount[p] = 0;
+    if (extra[p]) return;
+
+    const int base = traj * P.Ntot;
+    const Coord ri = r[p];
+    const float cut2 = P.ljPairsCutoff * P.ljPairsCutoff;
+    int n = 0;
+    for (int j = 0; j < P.Ntot; j++) {
+        const Coord rj = r[j + base];
+        const float d2 = md_sq(ri.x - rj.x) + md_sq(ri.y - rj.y) + md_sq(ri.z - rj.z);
+        if (d2 < cut2 && i != j && n < P.maxLJ) {
+            ljList[P.maxLJ * p + n] = j;
+            n++;
+        }
+    }
+    ljCount[p] = n;
+}
+
+// Energy terms of particle p (pair terms are counted from both sides and halved here).
+MD_INLINE void md_compute_energy(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE const Coord* r,
+                                 MD_DEVICE EnergyTerms* energies,
+                                 MD_DEVICE const int* harmonicCount, MD_DEVICE const int* harmonic,
+                                 MD_DEVICE const int* longCount, MD_DEVICE const int* longList,
+                                 MD_DEVICE const int* latCount, MD_DEVICE const int* latList,
+                                 MD_DEVICE const int* ljCount, MD_DEVICE const int* ljList,
+                                 MD_DEVICE const md_u8* extra, MD_DEVICE const int* monType,
+                                 MD_DEVICE const int* gtp, MD_DEVICE const int* onTubule) {
+    const int ind = p % P.Ntot;
+    const int traj = p / P.Ntot;
+    if (ind >= P.Ntot || traj >= P.Ntr) return;
+
+    float U_harm = 0.0f, U_long = 0.0f, U_lat = 0.0f, U_psi = 0.0f, U_fi = 0.0f, U_theta = 0.0f,
+          U_lj = 0.0f;
+
+    if (!extra[p]) {
+        const int base = traj * P.Ntot;
+        const Coord ri = r[p];
+        const Frame Fi = md_frame(ri.fi, ri.theta, ri.psi);
+
+        for (int k = 0; k < harmonicCount[ind]; k++) {
+            float R;
+            const int j = md_decode_axial(harmonic[P.maxHarmonic * ind + k], R);
+            const Coord rj = r[j + base];
+            const SiteBond s = md_site_bond(ri, Fi, md_axial_site(R), rj, md_axial_site(-R));
+            U_harm += 0.5f * P.C * s.dist * s.dist;
+            if (s.dist < MD_ANGLE_CUTOFF) {
+                const float psiij = ri.psi - rj.psi, fiij = ri.fi - rj.fi;
+                const float thetaji = rj.theta - ri.theta;
+                U_psi += P.B_psi * (1.0f - MD_COS(psiij - P.psi0));
+                U_fi += P.B_fi * (1.0f - MD_COS(fiij - P.fi0));
+                const float theta0 = (gtp[p] == 1) ? P.theta0_gtp : P.theta0_gdp;
+                // ORIGINAL BEHAVIOUR: theta_ji here vs theta_ij in the longitudinal term below.
+                U_theta += P.B_theta * (1.0f - MD_COS(thetaji - theta0));
+            }
+        }
+
+        for (int k = 0; k < longCount[p]; k++) {
+            float R;
+            const int j = md_decode_axial(longList[P.maxLongitudinal * p + k], R);
+            const Coord rj = r[j + base];
+            const SiteBond s = md_site_bond(ri, Fi, md_axial_site(R), rj, md_axial_site(-R));
+            U_long += md_morse(P.D_long, P.A_long, s.dist);
+            if (P.barrier && onTubule[p] == 0 && onTubule[j + base] == 0) {
+                U_long += md_barrier(P.aBarrLong, P.rBarrLong, P.wBarrLong, s.dist);
+            }
+            if (s.dist < MD_ANGLE_CUTOFF) {
+                const float psiij = ri.psi - rj.psi, fiij = ri.fi - rj.fi;
+                const float thetaij = ri.theta - rj.theta;
+                const int last = (ri.z > rj.z) ? p : (j + base);
+                const float theta0 = (gtp[last] == 1) ? P.theta0_gtp : P.theta0_gdp;
+                U_psi += P.B_psi * (1.0f - MD_COS(psiij - P.psi0));
+                U_fi += P.B_fi * (1.0f - MD_COS(fiij - P.fi0));
+                U_theta += P.B_theta * (1.0f - MD_COS(thetaij - theta0));
+            }
+        }
+
+        for (int k = 0; k < latCount[p]; k++) {
+            V3 a, b;
+            const int j = md_decode_lateral(latList[P.maxLateral * p + k], a, b);
+            const Coord rj = r[j + base];
+            const SiteBond s = md_site_bond(ri, Fi, a, rj, b);
+            const float D = (monType[ind] != monType[j]) ? P.D_lat / P.seamCoeff : P.D_lat;
+            U_lat += md_morse(D, P.A_lat, s.dist);
+            if (P.barrier && onTubule[p] == 0 && onTubule[j + base] == 0) {
+                U_lat += md_barrier(P.aBarrLat, P.rBarrLat, P.wBarrLat, s.dist);
+            }
+        }
+
+        if (P.ljOn) {
+            for (int k = 0; k < ljCount[p]; k++) {
+                const int j = ljList[P.maxLJ * p + k];
+                const Coord rj = r[j + base];
+                const float d2 = md_sq(ri.x - rj.x) + md_sq(ri.y - rj.y) + md_sq(ri.z - rj.z);
+                if (MD_SQRT(d2) < MD_LJ_CUTOFF) U_lj += P.ljScale * P.ljSigma6 / (d2 * d2 * d2);
+            }
+        }
+    }
+
+    EnergyTerms e;
+    e.harm = 0.5f * U_harm;
+    e.lng = 0.5f * U_long;
+    e.lat = 0.5f * U_lat;
+    e.psi = 0.5f * U_psi;
+    e.fi = 0.5f * U_fi;
+    e.theta = 0.5f * U_theta;
+    e.lj = 0.5f * U_lj;
+    energies[p] = e;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Hybrid Taus random numbers (GPU Gems 3, ch. 37), one independent stream per slot.
+// ---------------------------------------------------------------------------------------------
+MD_INLINE md_uint md_taus_step(MD_THREAD md_uint& z, int S1, int S2, int S3, md_uint M) {
+    const md_uint b = (((z << S1) ^ z) >> S2);
+    z = (((z & M) << S3) ^ b);
+    return z;
+}
+MD_INLINE md_uint md_lcg_step(MD_THREAD md_uint& z, md_uint A, md_uint C) {
+    z = A * z + C;
+    return z;
+}
+MD_INLINE md_uint md_hybrid_taus(MD_THREAD RngState& s) {
+    return md_taus_step(s.x, 13, 19, 12, 4294967294u) ^ md_taus_step(s.y, 2, 25, 4, 4294967288u) ^
+           md_taus_step(s.z, 3, 11, 17, 4294967280u) ^ md_lcg_step(s.w, 1664525u, 1013904223u);
+}
+MD_INLINE float md_uint_to_unit(md_uint u) {
+    const md_uint bits = 0x3f800000u | (0x007fffffu & u);
+    const float result = md_uint_as_float(bits) - 1.0f;
+    return (result == 0.0f) ? 1.0e-8f : result;
+}
+// Four independent standard normal deviates (Box-Muller), advancing stream `slot`.
+MD_INLINE Float4 md_gaussian4(MD_DEVICE RngState* states, int slot) {
+    RngState s = states[slot];
+    Float4 g;
+    float rr = MD_SQRT(-2.0f * MD_LOG(md_uint_to_unit(md_hybrid_taus(s))));
+    float th = 2.0f * MD_PI * md_uint_to_unit(md_hybrid_taus(s));
+    g.x = rr * MD_SIN(th);
+    g.y = rr * MD_COS(th);
+    rr = MD_SQRT(-2.0f * MD_LOG(md_uint_to_unit(md_hybrid_taus(s))));
+    th = 2.0f * MD_PI * md_uint_to_unit(md_hybrid_taus(s));
+    g.z = rr * MD_SIN(th);
+    g.w = rr * MD_COS(th);
+    states[slot] = s;
+    return g;
+}
+
+// Overdamped Langevin step of particle p; clears its force afterwards.
+MD_INLINE void md_integrate(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE Coord* r,
+                            MD_DEVICE Coord* f, MD_DEVICE const md_u8* fixed,
+                            MD_DEVICE const md_u8* extra, MD_DEVICE RngState* rng) {
+    const int total = P.Ntot * P.Ntr;
+    if (p >= total) return;
+    if (!fixed[p % P.Ntot] && !extra[p]) {
+        const Coord fp = f[p];
+        Coord ri = r[p];
+        const Float4 gx = md_gaussian4(rng, p);
+        const Float4 ga = md_gaussian4(rng, p + total);
+        const float mobR = P.dt / P.gammaR;
+        const float mobT = P.dt / P.gammaTheta;
+        const float noiseFrozen = P.varTheta * MD_SQRT(P.freezeTemp / P.alpha);
+
+        ri.x += mobR * fp.x + P.varR * gx.x;
+        ri.y += mobR * fp.y + P.varR * gx.y;
+        ri.z += mobR * fp.z + P.varR * gx.z;
+        // fi and psi are slowed down by the geometry factor alpha (see paper, Methods).
+        ri.fi += mobT / P.alpha * fp.fi + noiseFrozen * ga.x;
+        ri.psi += mobT / P.alpha * fp.psi + noiseFrozen * ga.y;
+        ri.theta += mobT * fp.theta + P.varTheta * ga.z;
+        r[p] = ri;
+    }
+    Coord zero;
+    zero.x = zero.y = zero.z = zero.fi = zero.theta = zero.psi = zero.w = 0.0f;
+    f[p] = zero;
+}
