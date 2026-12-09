@@ -7,6 +7,8 @@
 //     call synchronize() before the host touches any SharedView pointer.
 //
 // Kernel calls are asynchronous on the GPU; synchronize() submits and waits for queued work.
+// Time stepping is batched: run() advances many steps (neighbour lists, hydrolysis, forces,
+// integration) without returning to the host, so the host only intervenes for output.
 #pragma once
 
 #include <memory>
@@ -23,6 +25,7 @@ struct SharedView {
     int* gtp = nullptr;               // nucleotide state, Ntot * Ntr
     md_u8* extra = nullptr;           // reservoir flags, Ntot * Ntr
     int* onTubule = nullptr;          // tube membership used by the barrier term, Ntot * Ntr
+    int* onTubulePrev = nullptr;      // tube membership at the previous stride, Ntot * Ntr
     EnergyTerms* energies = nullptr;  // filled by computeEnergies(), Ntot * Ntr
 };
 
@@ -32,14 +35,16 @@ public:
     virtual std::string name() const = 0;
 
     // Allocates device buffers and copies parameters, topology, coordinates and RNG state.
+    // rng holds 2 * Ntot * Ntr integrator streams followed by Ntot * Ntr hydrolysis streams.
     virtual SharedView upload(const DeviceParams& params, const Topology& top,
                               const std::vector<Coord>& r, const std::vector<RngState>& rng) = 0;
 
-    virtual void buildLJList() = 0;    // excluded-volume neighbour list
-    virtual void buildPairList() = 0;  // longitudinal + lateral bonds (assembly mode)
-    virtual void computeForces() = 0;
-    virtual void integrate() = 0;  // Langevin step; also clears forces
+    // Advances a batch of time steps (see RunArgs in physics/maddy_physics.h). Asynchronous.
+    virtual void run(const RunArgs& args) = 0;
     virtual void computeEnergies() = 0;
+
+    // Time the device spent executing completed work (0 if unknown, e.g. CPU backend).
+    virtual double gpuBusySeconds() const { return 0.0; }
 
     // Waits until all queued work has finished; afterwards SharedView data is current.
     virtual void synchronize() = 0;

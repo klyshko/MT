@@ -1,5 +1,7 @@
 #include "core/parameters.h"
 
+#include <algorithm>
+#include <climits>
 #include <cmath>
 #include <cstring>
 
@@ -141,7 +143,7 @@ Parameters loadParameters(const char* configFile, int argc, char** argv) {
     if (par.hydrolysis) {
         par.khydro = getFloatParameter("khydro");
         // Monte Carlo step chosen so that the per-attempt probability is 2% (dt in ps).
-        par.hydroStep = static_cast<long long>(0.02 * 1e12 / (par.dt * par.khydro));
+        par.hydroStep = static_cast<long long>(MD_HYDRO_PROB * 1e12 / (par.dt * par.khydro));
         if (par.hydroStep < 1) par.hydroStep = 1;
     }
 
@@ -197,10 +199,19 @@ DeviceParams makeDeviceParams(const Parameters& par, const Topology& top) {
     d.ljScale = par.ljScale;
     d.ljSigma6 = par.ljSigma6;
     d.ljPairsCutoff = par.ljPairsCutoff;
+    // Verlet list: never larger than the configured list, and with a displacement-triggered
+    // rebuild whenever it has a skin beyond the bond search radius.
+    d.ljListCutoff = std::min(par.ljPairsCutoff, MD_PAIR_SEARCH_RADIUS + MD_VERLET_SKIN);
+    const float halfSkin = 0.5f * (d.ljListCutoff - MD_PAIR_SEARCH_RADIUS);
+    d.ljRebuildDisp2 = halfSkin > 0.0f ? halfSkin * halfSkin : -1.0f;
     d.wallOn = par.wallOn;
     d.repEps = par.repEps;
     d.repR = par.repR;
     d.repLeftBorder = par.repLeftBorder;
     for (int t = 0; t < par.Ntr; t++) d.zs[t] = par.zs[t];
+    d.isAssembly = par.isAssembly;
+    d.ljPairsUpdateFreq = par.ljPairsUpdateFreq;
+    d.hydrolysis = par.hydrolysis;
+    d.hydroStep = par.hydroStep > INT_MAX ? INT_MAX : static_cast<int>(par.hydroStep);
     return d;
 }

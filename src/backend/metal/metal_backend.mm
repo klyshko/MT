@@ -1,12 +1,17 @@
 // metal_backend.mm - Metal (Apple GPU) implementation of the Backend interface.
 //
 // All buffers use shared storage, so the host reads/writes them directly via SharedView after
-// synchronize(). Kernels are queued into command buffers and only waited for in synchronize(),
-// so many time steps run back to back without host round trips.
+// synchronize(). Time stepping is one kernel (maddy_run) that advances a whole batch of steps
+// with one threadgroup per trajectory; dispatches are queued and only waited for in
+// synchronize().
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 
+#include <algorithm>
+#include <atomic>
+#include <cstdlib>
 #include <cstring>
+#include <string>
 #include <vector>
 
 #include "backend/backend.h"
@@ -16,8 +21,8 @@
 
 namespace {
 
-constexpr int kDispatchesPerCommandBuffer = 256;
-constexpr NSUInteger kThreadsPerGroup = 64;
+constexpr int kDispatchesPerCommandBuffer = 64;
+constexpr NSUInteger kThreadsPerGroup = 64;  // for the per-particle energy kernel
 
 class MetalBackend final : public Backend {
 public:
@@ -34,11 +39,16 @@ public:
         if (!library)
             DIE("Metal shader compilation failed:\n%s", error.localizedDescription.UTF8String);
 
-        psLJ_ = pipeline(library, "maddy_build_lj");
-        psPairs_ = pipeline(library, "maddy_build_pairs");
-        psForce_ = pipeline(library, "maddy_compute_force");
+        // Variants of the time-stepping kernel in order of preference (see maddy_kernels.metal).
+        const struct {
+            int cache, own;
+        } variants[] = {{2, 1}, {2, 2}, {1, 2}, {0, 0}};
+        for (const auto& v : variants) {
+            char fn[64];
+            snprintf(fn, sizeof(fn), "maddy_run_c%d_o%d", v.cache, v.own);
+            runVariants_.push_back({pipeline(library, fn), v.cache, v.own, fn});
+        }
         psEnergy_ = pipeline(library, "maddy_compute_energy");
-        psIntegrate_ = pipeline(library, "maddy_integrate");
         printf("Metal device: %s\n", device_.name.UTF8String);
     }
 
@@ -46,9 +56,16 @@ public:
 
     std::string name() const override { return "metal"; }
 
+    double gpuBusySeconds() const override { return 1e-9 * gpuSeconds_.load(); }
+
     SharedView upload(const DeviceParams& params, const Topology& top, const std::vector<Coord>& r,
                       const std::vector<RngState>& rng) override {
         total_ = params.Ntot * params.Ntr;
+        ntot_ = params.Ntot;
+        ntr_ = params.Ntr;
+        chooseRunVariant();
+        const size_t nIntegrator = 2 * static_cast<size_t>(total_);
+        if (rng.size() < nIntegrator + total_) DIE("upload(): not enough RNG states");
         buf_[MD_BUF_PARAMS] = make(&params, sizeof(params));
         buf_[MD_BUF_R] = make(r);
         buf_[MD_BUF_F] = make(std::vector<Coord>(r.size(), Coord{}));
@@ -65,7 +82,11 @@ public:
         buf_[MD_BUF_MON_TYPE] = make(top.monType);
         buf_[MD_BUF_GTP] = make(top.gtp);
         buf_[MD_BUF_ON_TUBULE] = make(top.onTubuleCur);
-        buf_[MD_BUF_RNG] = make(rng);
+        buf_[MD_BUF_ON_TUBULE_PREV] = make(top.onTubulePrev);
+        buf_[MD_BUF_RNG] = make(rng.data(), nIntegrator * sizeof(RngState));
+        buf_[MD_BUF_HYDRO_RNG] = make(rng.data() + nIntegrator, total_ * sizeof(RngState));
+        buf_[MD_BUF_LJ_REF] = make(std::vector<Float4>(total_, Float4{}));
+        buf_[MD_BUF_LJ_FLAG] = make(std::vector<int>(ntr_, 1));  // build at the first step
         buf_[MD_BUF_ENERGIES] = make(std::vector<EnergyTerms>(r.size(), EnergyTerms{}));
 
         SharedView v;
@@ -74,25 +95,25 @@ public:
         v.gtp = static_cast<int*>(buf_[MD_BUF_GTP].contents);
         v.extra = static_cast<md_u8*>(buf_[MD_BUF_EXTRA].contents);
         v.onTubule = static_cast<int*>(buf_[MD_BUF_ON_TUBULE].contents);
+        v.onTubulePrev = static_cast<int*>(buf_[MD_BUF_ON_TUBULE_PREV].contents);
         v.energies = static_cast<EnergyTerms*>(buf_[MD_BUF_ENERGIES].contents);
         return v;
     }
 
-    void buildLJList() override {
-        dispatch(psLJ_, {MD_BUF_PARAMS, MD_BUF_R, MD_BUF_LJ_COUNT, MD_BUF_LJ, MD_BUF_EXTRA});
-    }
-
-    void buildPairList() override {
-        dispatch(psPairs_,
-                 {MD_BUF_PARAMS, MD_BUF_R, MD_BUF_HARMONIC, MD_BUF_LONG_COUNT, MD_BUF_LONG,
-                  MD_BUF_LAT_COUNT, MD_BUF_LAT, MD_BUF_EXTRA, MD_BUF_MON_TYPE});
-    }
-
-    void computeForces() override {
-        dispatch(psForce_,
-                 {MD_BUF_PARAMS, MD_BUF_R, MD_BUF_F, MD_BUF_HARMONIC_COUNT, MD_BUF_HARMONIC,
-                  MD_BUF_LONG_COUNT, MD_BUF_LONG, MD_BUF_LAT_COUNT, MD_BUF_LAT, MD_BUF_LJ_COUNT,
-                  MD_BUF_LJ, MD_BUF_EXTRA, MD_BUF_MON_TYPE, MD_BUF_GTP, MD_BUF_ON_TUBULE});
+    void run(const RunArgs& args) override {
+        beginEncoding();
+        [encoder_ setComputePipelineState:run_.ps];
+        [encoder_ setThreadgroupMemoryLength:run_.tgBytes atIndex:0];
+        for (int slot : {MD_BUF_PARAMS, MD_BUF_R, MD_BUF_F, MD_BUF_HARMONIC_COUNT, MD_BUF_HARMONIC,
+                         MD_BUF_LONG_COUNT, MD_BUF_LONG, MD_BUF_LAT_COUNT, MD_BUF_LAT,
+                         MD_BUF_LJ_COUNT, MD_BUF_LJ, MD_BUF_FIXED, MD_BUF_EXTRA, MD_BUF_MON_TYPE,
+                         MD_BUF_GTP, MD_BUF_ON_TUBULE, MD_BUF_ON_TUBULE_PREV, MD_BUF_RNG,
+                         MD_BUF_HYDRO_RNG, MD_BUF_LJ_REF, MD_BUF_LJ_FLAG})
+            [encoder_ setBuffer:buf_[slot] offset:0 atIndex:slot];
+        [encoder_ setBytes:&args length:sizeof(args) atIndex:MD_BUF_ARGS];
+        [encoder_ dispatchThreadgroups:MTLSizeMake(ntr_, 1, 1)
+                 threadsPerThreadgroup:MTLSizeMake(run_.threads, 1, 1)];
+        afterDispatch();
     }
 
     void computeEnergies() override {
@@ -100,11 +121,6 @@ public:
                  {MD_BUF_PARAMS, MD_BUF_R, MD_BUF_ENERGIES, MD_BUF_HARMONIC_COUNT, MD_BUF_HARMONIC,
                   MD_BUF_LONG_COUNT, MD_BUF_LONG, MD_BUF_LAT_COUNT, MD_BUF_LAT, MD_BUF_LJ_COUNT,
                   MD_BUF_LJ, MD_BUF_EXTRA, MD_BUF_MON_TYPE, MD_BUF_GTP, MD_BUF_ON_TUBULE});
-    }
-
-    void integrate() override {
-        dispatch(psIntegrate_,
-                 {MD_BUF_PARAMS, MD_BUF_R, MD_BUF_F, MD_BUF_FIXED, MD_BUF_EXTRA, MD_BUF_RNG});
     }
 
     void synchronize() override {
@@ -119,6 +135,44 @@ public:
     }
 
 private:
+    struct RunVariant {
+        id<MTLComputePipelineState> ps;
+        int cache, own;  // template parameters of run_steps
+        std::string name;
+    };
+    struct RunConfig {
+        id<MTLComputePipelineState> ps = nil;
+        NSUInteger threads = 0, tgBytes = 16;
+    };
+
+    // Picks the first kernel variant whose threadgroup cache fits in threadgroup memory and
+    // whose threads can own all Ntot particles (OWN per thread). MADDY_RUN_VARIANT=<name>
+    // forces one (testing).
+    void chooseRunVariant() {
+        const char* forced = getenv("MADDY_RUN_VARIANT");
+        const NSUInteger n = static_cast<NSUInteger>(ntot_);
+        for (const RunVariant& v : runVariants_) {
+            if (forced && v.name != forced) continue;
+            const NSUInteger maxThreads = v.ps.maxTotalThreadsPerThreadgroup / 32 * 32;
+            RunConfig c;
+            c.ps = v.ps;
+            c.tgBytes = v.cache == 0 ? 16 : (n * 16 * v.cache + 15) / 16 * 16;
+            if (c.tgBytes > device_.maxThreadgroupMemoryLength) continue;
+            if (v.own > 0) {
+                c.threads = ((n + v.own - 1) / v.own + 31) / 32 * 32;
+                if (c.threads > maxThreads) continue;
+            } else {
+                c.threads = std::min<NSUInteger>(maxThreads, (n + 31) / 32 * 32);
+            }
+            run_ = c;
+            printf("Time-stepping kernel: %s (%lu threads per trajectory)\n", v.name.c_str(),
+                   static_cast<unsigned long>(c.threads));
+            return;
+        }
+        DIE("No time-stepping kernel variant fits %d particles per trajectory%s", ntot_,
+            forced ? " (check MADDY_RUN_VARIANT)" : "");
+    }
+
     id<MTLComputePipelineState> pipeline(id<MTLLibrary> library, const char* fn) {
         id<MTLFunction> f = [library newFunctionWithName:[NSString stringWithUTF8String:fn]];
         if (!f) DIE("Metal function %s not found", fn);
@@ -141,24 +195,35 @@ private:
         return make(v.data(), v.size() * sizeof(T));
     }
 
-    void dispatch(id<MTLComputePipelineState> ps, std::initializer_list<int> slots) {
+    void beginEncoding() {
         if (!encoder_) {
             cmd_ = [queue_ commandBuffer];
             encoder_ = [cmd_ computeCommandEncoder];  // serial: each dispatch sees the previous
         }
+    }
+    void afterDispatch() {
+        if (++dispatches_ >= kDispatchesPerCommandBuffer) commit();
+    }
+
+    void dispatch(id<MTLComputePipelineState> ps, std::initializer_list<int> slots) {
+        beginEncoding();
         [encoder_ setComputePipelineState:ps];
         for (int s : slots) [encoder_ setBuffer:buf_[s] offset:0 atIndex:s];
         const NSUInteger groups =
             (static_cast<NSUInteger>(total_) + kThreadsPerGroup - 1) / kThreadsPerGroup;
         [encoder_ dispatchThreadgroups:MTLSizeMake(groups, 1, 1)
                  threadsPerThreadgroup:MTLSizeMake(kThreadsPerGroup, 1, 1)];
-        if (++dispatches_ >= kDispatchesPerCommandBuffer) commit();
+        afterDispatch();
     }
 
     // Ends the current command buffer (if any) and submits it without waiting.
     id<MTLCommandBuffer> commit() {
         if (!encoder_) return nil;
         [encoder_ endEncoding];
+        [cmd_ addCompletedHandler:^(id<MTLCommandBuffer> cb) {
+          const double t = cb.GPUEndTime - cb.GPUStartTime;
+          if (t > 0) gpuSeconds_.fetch_add(static_cast<long long>(t * 1e9));
+        }];
         [cmd_ commit];
         lastCommitted_ = cmd_;
         encoder_ = nil;
@@ -169,13 +234,15 @@ private:
 
     id<MTLDevice> device_ = nil;
     id<MTLCommandQueue> queue_ = nil;
-    id<MTLComputePipelineState> psLJ_ = nil, psPairs_ = nil, psForce_ = nil, psEnergy_ = nil,
-                                psIntegrate_ = nil;
+    id<MTLComputePipelineState> psEnergy_ = nil;
+    std::vector<RunVariant> runVariants_;
+    RunConfig run_;
     id<MTLBuffer> buf_[MD_BUF_COUNT] = {};
     id<MTLCommandBuffer> cmd_ = nil, lastCommitted_ = nil;
     id<MTLComputeCommandEncoder> encoder_ = nil;
     int dispatches_ = 0;
-    int total_ = 0;
+    int total_ = 0, ntot_ = 0, ntr_ = 0;
+    std::atomic<long long> gpuSeconds_{0};  // GPU execution time of completed work, ns
 };
 
 }  // namespace

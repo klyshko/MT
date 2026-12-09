@@ -12,9 +12,9 @@
 // view.onTubule and returns the count per trajectory. Appends lengths (nm) to mt_len.dat.
 std::vector<int> measureTubeLength(const Parameters& par, const SharedView& view, long long step);
 
-// GTP -> GDP Monte Carlo (2% per attempt for dimers in the tube at two consecutive strides) and
-// instant GDP -> GTP exchange for dimers that left the tube.
-void hydrolyse(const Parameters& par, const Topology& top, const SharedView& view);
+// Prints the number of GDP dimers per trajectory. (Hydrolysis itself runs on the device, see
+// md_hydrolyse in physics/maddy_physics.h.)
+void printGdpCount(const Parameters& par, const SharedView& view);
 
 // Re-activates reservoir dimers at the top of the box until the free-tubulin concentration is
 // back at par.conc. Returns true if any particle was inserted.

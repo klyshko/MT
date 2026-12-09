@@ -29,33 +29,17 @@ std::vector<int> measureTubeLength(const Parameters& par, const SharedView& view
     return count;
 }
 
-void hydrolyse(const Parameters& par, const Topology& top, const SharedView& view) {
-    const int N = par.Ntot;
-    for (int i = 0; i < N; i += 2) {
-        for (int tr = 0; tr < par.Ntr; tr++) {
-            const int p = i + tr * N;
-            if (view.gtp[p] == 1 && !view.extra[p] && view.onTubule[p] * top.onTubulePrev[p] == 1) {
-                const double prob = rand() / static_cast<double>(RAND_MAX);
-                if (prob < 0.02) {
-                    view.gtp[p] = 0;
-                    view.gtp[p + 1] = 0;
-                    printf("*** Hydrolysis occured to dimer # %d trajectory #%d ***\n", i / 2, tr);
-                }
-            }
+void printGdpCount(const Parameters& par, const SharedView& view) {
+    printf("GDP dimers:");
+    for (int tr = 0; tr < par.Ntr; tr++) {
+        int n = 0;
+        for (int i = 0; i < par.Ntot; i += 2) {
+            const int p = i + tr * par.Ntot;
+            n += (view.gtp[p] == 0 && !view.extra[p]) ? 1 : 0;
         }
+        printf(" %d", n);
     }
-    for (int i = 0; i < N; i += 2) {
-        for (int tr = 0; tr < par.Ntr; tr++) {
-            const int p = i + tr * N;
-            if (view.gtp[p] == 0 && !view.extra[p] && view.onTubule[p] == 0 &&
-                top.onTubulePrev[p] == 0) {
-                view.gtp[p] = 1;
-                view.gtp[p + 1] = 1;
-                printf("*** Transition to GTP occured to dimer # %d trajectory #%d ***\n", i / 2,
-                       tr);
-            }
-        }
-    }
+    printf("\n");
 }
 
 bool maintainConcentration(const Parameters& par, const Topology& top, const SharedView& view,
