@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MADDY disassembly replicas</title>
+<meta name="claude:search" content="An interactive viewer for coarse-grained microtubule simulation trajectories. Each tubulin monomer is drawn as a shaded circle coloured by alpha or beta subunit and by GTP or GDP state; ten replicas play in sync as small multiples beside a large rotatable view. Line charts track the hydrolysed fraction and tube length over time, like a molecular dynamics movie player.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a lab's trajectory viewer, precise and quiet
+   IDEA the black stage of a molecular graphics program (VMD/ChimeraX) with a movie strip of replicas
+   PICTURE the selected replica's microtubule as depth-sorted shaded beads, rotatable, filling the left of the first screen
+   COLOUR near-black stage #07090e, ink #e8edf5, GTP warm (amber/orange), GDP cool (sky/blue), accent #ffb547
+   TYPE Inter Tight 700 for titles and figures + Inter for text
+   LAYOUT laptop: title and figures across the top, big view left, thumbnails + charts right; phone: title, view, controls, thumbnails, charts */
+:root{color-scheme:dark;--bg:#07090e;--panel:#0e121b;--line:#1f2633;--ink:#e8edf5;--mute:#8b96a8;--acc:#ffb547;--aG:#ffd08a;--bG:#f07c28;--aD:#9fd0ff;--bD:#2f74e0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.band{padding:clamp(18px,3vw,36px) max(3vw,16px)}
+h1{font:700 clamp(26px,3.4vw,40px)/1.08 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance;max-width:28ch}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+</head>
+<body>
+<style>
+header{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end;border-bottom:1px solid var(--line)}
+.sub{color:var(--mute);margin:0;max-width:62ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:14px 20px}
+.figs div{border-top:2px solid var(--line);padding-top:6px}
+.figs b{display:block;font:700 clamp(20px,2.2vw,26px)/1.1 "Inter Tight",Inter,sans-serif}
+.figs span{color:var(--mute);font-size:13px}
+@media(max-width:760px){header{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band">
+  <div>
+    <h1 id="title">Ten disassembly replicas on the Apple GPU</h1>
+    <p class="sub" id="sub">Coarse-grained MADDY simulation: one bead per tubulin monomer, coloured by subunit and nucleotide. Drag the large view to rotate, scroll to zoom, pick a replica below.</p>
+  </div>
+  <div class="figs" id="figs"></div>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;padding-top:20px}
+.stage{position:relative;background:radial-gradient(120% 90% at 50% 20%,#111827 0,var(--bg) 70%);border:1px solid var(--line);border-radius:10px;height:min(52vh,520px);min-height:300px;overflow:hidden;touch-action:none;cursor:grab}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;left:14px;top:12px;font-size:13px;color:var(--mute);pointer-events:none}
+.tag b{color:var(--ink);font-weight:600}
+.legend{position:absolute;left:14px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--ink);pointer-events:none}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px}
+button,select{font:500 15px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover,select:hover{border-color:#3a4558}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#play{min-width:92px;background:var(--acc);color:#1a1205;border-color:var(--acc);font-weight:600}
+input[type=range]{flex:1 1 220px;accent-color:var(--acc);height:44px}
+.time{font-size:15px}
+.side{display:grid;gap:18px;align-content:start}
+h2{font:600 17px/1.3 "Inter Tight",Inter,sans-serif;margin:0 0 8px}
+.thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.th{position:relative;aspect-ratio:3/5;background:var(--panel);border:1px solid var(--line);border-radius:8px;cursor:pointer;padding:0;overflow:hidden}
+.th canvas{position:absolute;inset:0;width:100%;height:100%}
+.th span{position:absolute;left:6px;top:4px;font-size:12px;color:var(--mute)}
+.th.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.th.on span{color:var(--acc)}
+.chart{position:relative;height:150px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chart text{font:12px Inter,sans-serif;fill:var(--mute)}
+.note{color:var(--mute);font-size:13px;margin:0}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.stage{height:44vh}}
+@media(max-width:600px){.stage{height:34vh;min-height:240px}}
+@media(max-width:520px){.thumbs{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.th span{font-size:11px}}
+</style>
+<main class="band">
+  <section>
+    <div class="stage" id="stage">
+      <canvas id="main"></canvas>
+      <div class="tag" id="tag">Replica <b>1</b></div>
+      <div class="legend">
+        <span><i style="background:var(--aG)"></i>α · GTP</span>
+        <span><i style="background:var(--bG)"></i>β · GTP</span>
+        <span><i style="background:var(--aD)"></i>α · GDP</span>
+        <span><i style="background:var(--bD)"></i>β · GDP</span>
+      </div>
+      <div class="load" id="load">Loading trajectories…</div>
+    </div>
+    <div class="bar">
+      <button id="play" type="button">Play</button>
+      <input id="frame" type="range" min="0" max="0" value="0" aria-label="Frame">
+      <span class="time num" id="time">t = 0 µs</span>
+      <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      <button id="reset" type="button">Reset view</button>
+    </div>
+  </section>
+  <aside class="side">
+    <div>
+      <h2>All replicas, same moment</h2>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+    <div>
+      <h2>Hydrolysed fraction (GDP)</h2>
+      <div class="chart"><svg id="cGdp"></svg></div>
+    </div>
+    <div>
+      <h2>Tube length, nm</h2>
+      <div class="chart"><svg id="cLen"></svg></div>
+      <p class="note" id="note">Selected replica in amber, others in grey. Lengths count monomers within the tube radius and tilt criteria of the MADDY code.</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const COLORS = ['#ffd08a', '#f07c28', '#9fd0ff', '#2f74e0'];  // aGTP, bGTP, aGDP, bGDP
+const R_MON = 2.0;
+let D = null, P = [], G = [], mon = null;
+let frame = 0, rep = 0, playing = false, speed = 1, acc = 0, last = 0;
+let yaw = 0.6, pitch = 0.25, zoom = 1;
+let ext = {r: 20, z0: 0, z1: 100};
+
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+// Pre-rendered shaded circles, one per colour.
+const sprites = COLORS.map(col => {
+  const c = document.createElement('canvas'); c.width = c.height = 96;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(36, 32, 4, 48, 48, 46);
+  grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.18, col); grad.addColorStop(0.85, col);
+  grad.addColorStop(1, '#000000');
+  g.fillStyle = grad; g.beginPath(); g.arc(48, 48, 46, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 0.35; g.strokeStyle = '#000'; g.lineWidth = 3; g.stroke();
+  return c;
+});
+
+function project(r, f, W, H, z, horiz) {
+  const N = D.atoms, base = f * N * 3, q = D.scale, arr = P[r];
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const zc = (ext.z0 + ext.z1) / 2;
+  const span = Math.max(ext.z1 - ext.z0, 2 * ext.r) * 1.08;
+  const across = 2 * ext.r * 1.25 + 8;
+  const s = (horiz ? Math.min(W / span, H / across) : Math.min(H / span, W / across)) * z;
+  const out = new Array(N);
+  for (let i = 0; i < N; i++) {
+    const x = arr[base + 3 * i] * q, y = arr[base + 3 * i + 1] * q, zz = arr[base + 3 * i + 2] * q - zc;
+    const xr = x * cy - y * sy, yr = x * sy + y * cy;
+    const zs = zz * cp - yr * sp, d = yr * cp + zz * sp;
+    out[i] = horiz ? [W / 2 + s * zs, H / 2 + s * xr, d, i] : [W / 2 + s * xr, H / 2 - s * zs, d, i];
+  }
+  out.sort((a, b) => b[2] - a[2]);
+  return {pts: out, s};
+}
+
+function colorIndex(r, f, i) {
+  const bytes = G[r], stride = Math.ceil(D.atoms / 8);
+  const gtp = (bytes[f * stride + (i >> 3)] >> (7 - (i & 7))) & 1;
+  return mon[i] + (gtp ? 0 : 2);
+}
+
+function paint(cv, r, z, horiz) {
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  if (!D) return;
+  const {pts, s} = project(r, frame, W, H, z, horiz);
+  const rad = Math.max(R_MON * s, 0.8);
+  for (const p of pts) g.drawImage(sprites[colorIndex(r, frame, p[3])], p[0] - rad, p[1] - rad, 2 * rad, 2 * rad);
+}
+
+function drawAll() {
+  paint($('main'), rep, zoom, true);  // tube lies along the wide stage, plus end to the right
+  document.querySelectorAll('.th canvas').forEach((c, k) => paint(c, k, 1, false));
+  const step = D.steps[frame], us = step * D.dtPs / 1e6;
+  $('time').textContent = `t = ${us.toFixed(us < 10 ? 2 : 1)} µs · step ${step.toLocaleString()}`;
+  $('frame').value = frame;
+  drawCharts();
+}
+
+function line(svg, xs, ys, xmax, ymin, ymax, fmt) {
+  const W = svg.clientWidth, H = svg.clientHeight, L = 40, B = 20, T = 6, R = 8;
+  const X = v => L + (W - L - R) * v / xmax, Y = v => T + (H - T - B) * (1 - (v - ymin) / (ymax - ymin || 1));
+  const path = (xa, ya) => ya.map((v, k) => `${k ? 'L' : 'M'}${X(xa[k]).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  let h = '';
+  for (const t of [ymin, (ymin + ymax) / 2, ymax]) h += `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="#1f2633"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end">${esc(fmt(t))}</text>`;
+  const nt = W < 520 ? 3 : 5;
+  for (let k = 0; k <= nt; k++) { const v = xmax * k / nt; h += `<text x="${X(v)}" y="${H - 4}" text-anchor="middle">${esc(v.toFixed(v < 10 ? 1 : 0))}${k === nt ? ' µs' : ''}</text>`; }
+  ys.forEach((y, r) => { if (r !== rep) h += `<path d="${path(xs, y)}" fill="none" stroke="#4b5566" stroke-width="1.2"/>`; });
+  h += `<path d="${path(xs, ys[rep])}" fill="none" stroke="var(--acc)" stroke-width="2.4"/>`;
+  const cx = X(D.steps[frame] * D.dtPs / 1e6);
+  h += `<line x1="${cx}" x2="${cx}" y1="${T}" y2="${H - B}" stroke="#e8edf5" stroke-dasharray="3 3" opacity=".7"/>`;
+  svg.innerHTML = h;
+}
+
+function drawCharts() {
+  const tmax = D.stateSteps[D.stateSteps.length - 1] * D.dtPs / 1e6 || 1;
+  const xs = D.stateSteps.map(s => s * D.dtPs / 1e6);
+  line($('cGdp'), xs, D.gdpFrac, tmax, 0, 1, v => `${Math.round(v * 100)}%`);
+  const lx = D.tubeSteps.map(s => s * D.dtPs / 1e6);
+  const all = D.tubeLen.flat(), lo = Math.floor(Math.min(...all)), hi = Math.ceil(Math.max(...all));
+  const lo2 = Math.min(lo, hi - 10);  // at least a 10 nm window so flat lines stay readable
+  line($('cLen'), lx, D.tubeLen, tmax, lo2, hi, v => v.toFixed(0));
+}
+
+function select(r) {
+  rep = r;
+  $('tag').innerHTML = `Replica <b>${r + 1}</b> of ${D.reps}`;
+  document.querySelectorAll('.th').forEach((t, k) => t.classList.toggle('on', k === r));
+  drawAll();
+}
+
+function computeExtents() {
+  let r2 = 0, z0 = Infinity, z1 = -Infinity;
+  for (let r = 0; r < D.reps; r++) {
+    const a = P[r];
+    for (let i = 0; i < a.length; i += 3) {
+      const x = a[i] * D.scale, y = a[i + 1] * D.scale, z = a[i + 2] * D.scale;
+      r2 = Math.max(r2, x * x + y * y); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+    }
+  }
+  ext = {r: Math.min(Math.sqrt(r2), 60) + R_MON, z0: z0 - R_MON, z1: z1 + R_MON};
+}
+
+function summary() {
+  const T = D.totalSteps * D.dtPs / 1e6;
+  const endGdp = D.gdpFrac.map(a => a[a.length - 1]), mean = endGdp.reduce((a, b) => a + b, 0) / endGdp.length;
+  const L0 = D.tubeLen.map(a => a[0]), L1 = D.tubeLen.map(a => a[a.length - 1]);
+  const dL = L1.reduce((a, b, k) => a + (b - L0[k]), 0) / L1.length;
+  const verdict = dL < -4 ? `tubes shortened by ${Math.abs(dL).toFixed(0)} nm on average`
+                : 'lattice still intact';
+  $('title').textContent = `${D.reps} replicas, ${T.toFixed(2)} µs: ${Math.round(mean * 100)}% of dimers hydrolysed, ${verdict}`;
+  const figs = [
+    [`${T.toFixed(2)} µs`, 'simulated per replica'],
+    [`${(D.wallSeconds / 60).toFixed(1)} min`, D.device ? `on ${D.device}` : 'wall time'],
+    [`${Math.round(D.stepsPerSec).toLocaleString()}`, 'steps per second, all replicas'],
+    [`${D.atoms}`, 'monomers per replica'],
+  ];
+  $('figs').innerHTML = figs.map(f => `<div><b class="num">${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
+}
+
+function tick(t) {
+  if (playing) {
+    acc += (t - last) * speed * 12 / 1000;  // 12 frames per second at 1x
+    const n = Math.floor(acc);
+    if (n > 0) { acc -= n; frame = (frame + n) % D.frames; drawAll(); }
+  }
+  last = t;
+  requestAnimationFrame(tick);
+}
+
+function setup() {
+  mon = b64(D.monType);
+  P = D.pos.map(s => { const u = b64(s); return new Int16Array(u.buffer, u.byteOffset, u.byteLength / 2); });
+  G = D.gtp.map(b64);
+  computeExtents();
+  $('thumbs').innerHTML = Array.from({length: D.reps}, (_, k) => `<button class="th" type="button" aria-label="Replica ${k + 1}"><canvas></canvas><span>${k + 1}</span></button>`).join('');
+  document.querySelectorAll('.th').forEach((b, k) => b.addEventListener('click', () => select(k)));
+  $('frame').max = D.frames - 1;
+  summary();
+  $('load').remove();
+  select(0);
+  const ro = new ResizeObserver(() => drawAll());
+  ro.observe($('stage')); ro.observe($('thumbs')); ro.observe($('cGdp'));
+  requestAnimationFrame(tick);
+}
+
+// Controls
+$('play').addEventListener('click', () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; });
+$('frame').addEventListener('input', e => { frame = +e.target.value; drawAll(); });
+$('speed').addEventListener('change', e => { speed = +e.target.value; });
+$('reset').addEventListener('click', () => { yaw = 0.6; pitch = 0.25; zoom = 1; drawAll(); });
+document.addEventListener('keydown', e => {
+  if (!D || e.target.tagName === 'SELECT') return;
+  if (e.key === ' ') { e.preventDefault(); $('play').click(); }
+  if (e.key === 'ArrowRight') { frame = Math.min(D.frames - 1, frame + 1); drawAll(); }
+  if (e.key === 'ArrowLeft') { frame = Math.max(0, frame - 1); drawAll(); }
+});
+const stage = $('stage');
+let drag = null;
+stage.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, yaw, pitch]; stage.setPointerCapture(e.pointerId); stage.style.cursor = 'grabbing'; });
+stage.addEventListener('pointermove', e => {
+  if (!drag || !D) return;
+  yaw = drag[2] + (e.clientX - drag[0]) * 0.01;
+  pitch = Math.max(-1.5, Math.min(1.5, drag[3] + (e.clientY - drag[1]) * 0.01));
+  drawAll();
+});
+stage.addEventListener('pointerup', () => { drag = null; stage.style.cursor = 'grab'; });
+stage.addEventListener('wheel', e => { if (!D) return; e.preventDefault(); zoom = Math.max(0.5, Math.min(6, zoom * Math.exp(-e.deltaY * 0.0015))); drawAll(); }, {passive: false});
+
+// Load data with byte progress
+(async () => {
+  try {
+    const res = await fetch('data.json');
+    const reader = res.body.getReader(), chunks = [];
+    let got = 0;
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length;
+      $('load').textContent = `Loading trajectories… ${(got / 1e6).toFixed(1)} MB`;
+    }
+    const buf = new Uint8Array(got); let o = 0;
+    for (const c of chunks) { buf.set(c, o); o += c.length; }
+    D = JSON.parse(new TextDecoder().decode(buf));
+    setup();
+  } catch (err) {
+    $('load').textContent = 'Could not load the trajectory data.';
+  }
+})();
+}
+</script>
+</body>
+</html>
