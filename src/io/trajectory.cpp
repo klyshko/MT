@@ -71,6 +71,27 @@ void TrajectoryWriter::writeFrame(const Coord* r) {
     }
 }
 
+void TrajectoryWriter::writeState(const int* gtp, const md_u8* extra, long long step) {
+    std::string line;
+    for (int traj = 0; traj < par_.Ntr; traj++) {
+        const std::string& path = par_.stateFile[traj];
+        if (path.empty()) continue;
+        if (!stateStarted_) {
+            ensureParentDirectory(path);
+            fclose(safe_fopen(path.c_str(), "w"));
+        }
+        line.assign(par_.Ntot, '0');
+        for (int i = 0; i < par_.Ntot; i++) {
+            const int p = i + traj * par_.Ntot;
+            line[i] = extra[p] ? '2' : (gtp[p] ? '1' : '0');
+        }
+        FILE* f = safe_fopen(path.c_str(), "a");
+        fprintf(f, "%lld %s\n", step, line.c_str());
+        fclose(f);
+    }
+    stateStarted_ = true;
+}
+
 void TrajectoryWriter::appendHydrolysisSnapshot(const Coord* r, const int* gtp,
                                                 bool truncateFirst) {
     const char* path = "dcd/hydrolysis.pdb";

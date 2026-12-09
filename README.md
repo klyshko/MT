@@ -34,7 +34,10 @@ nm per trajectory), `result_xyz.pdb` / `result_ang.pdb` (final frame). Visualize
 
 Config files: `config.conf` (run control, files), `forcefield.conf` (potentials),
 `conditions.conf` (temperature, viscosity, concentration, hydrolysis). New keys in this branch:
-`backend` (`metal` | `cpu`) and `LJ_regularization` (was the `REGULARIZATION` compile option).
+`backend` (`metal` | `cpu`), `LJ_regularization` (was the `REGULARIZATION` compile option),
+`max_walltime` (seconds; stop cleanly at the next stride) and `state_file` (e.g.
+`dcd/state_<run>.txt`: one line per frame with a 0 = GDP / 1 = GTP / 2 = reservoir code per
+particle).
 
 ## Code layout
 

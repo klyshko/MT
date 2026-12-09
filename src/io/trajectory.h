@@ -1,6 +1,7 @@
 // trajectory.h - all simulation output files: DCD trajectories, PDB snapshots, restarts.
 #pragma once
 
+#include <string>
 #include <vector>
 
 #include "io/dcdio.h"
@@ -18,6 +19,10 @@ public:
     // Appends the current frame of every trajectory to its DCD pair.
     void writeFrame(const Coord* r);
 
+    // If state_file is set: appends one line per trajectory, "<step> <code per particle>" with
+    // code 0 = GDP, 1 = GTP, 2 = reservoir (inactive). One line per DCD frame.
+    void writeState(const int* gtp, const md_u8* extra, long long step);
+
     // Appends all trajectories to dcd/hydrolysis.pdb (occupancy = GTP flag, beta = trajectory).
     void appendHydrolysisSnapshot(const Coord* r, const int* gtp, bool truncateFirst);
 
@@ -31,6 +36,7 @@ private:
     PDB pdb_;       // copy of the input structure, used as output template
     PDB hydroPdb_;  // Ntot * Ntr atoms
     DCD dcd_;
+    bool stateStarted_ = false;
 };
 
 // Reads per-trajectory restart files into r.

@@ -61,6 +61,7 @@ void runSimulation(Parameters& par, Topology& top, std::vector<Coord>& r, Backen
             printf("Saving coordinates at step %lld\n", step);
             timer.report(step, par.steps);
             out.writeFrame(view.r);
+            out.writeState(view.gtp, view.extra, step);
             if (par.hydrolysis && step % (par.stride * 10) == 0)
                 out.appendHydrolysisSnapshot(view.r, view.gtp, step == 0);
             if (par.outForce) printForces(par, view);
@@ -68,6 +69,13 @@ void runSimulation(Parameters& par, Topology& top, std::vector<Coord>& r, Backen
 
             if (par.tubeLength && step == 0) tubeCount = measureTubeLength(par, view, step);
             fflush(stdout);
+
+            if (par.maxWalltime > 0 && timer.elapsedSeconds() > par.maxWalltime) {
+                printf("Reached max_walltime (%.0f s) at step %lld; stopping.\n", par.maxWalltime,
+                       step);
+                par.steps = step;
+                break;
+            }
         }
 
         backend.computeForces();

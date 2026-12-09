@@ -29,9 +29,11 @@ struct Parameters {
     bool outEnergy = true;
     bool outForce = false;
     bool isRestart = false;
+    double maxWalltime = 0;  // seconds; stop at the next stride after this (0 = no limit)
 
     std::string coordFileXyz, coordFileAng, forcefieldFile, conditionsFile, restartKey;
     std::vector<std::string> dcdXyz, dcdAng, restartXyz, restartAng;  // one per trajectory
+    std::vector<std::string> stateFile;  // per-frame nucleotide/reservoir state (optional)
 
     // --- force field (forcefield file) ---
     float A_long = 0, A_lat = 0, D_long = 0, D_lat = 0, seamCoeff = 1;

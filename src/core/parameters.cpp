@@ -60,6 +60,7 @@ Parameters loadParameters(const char* configFile, int argc, char** argv) {
     par.tubeLength = yesNo("tubule_length", 1);
     par.outEnergy = yesNo("output_energy", 1);
     par.outForce = yesNo("output_force", 0);
+    par.maxWalltime = getFloatParameter("max_walltime", 0.0f);
 
     if (yesNo("tea_on", 0)) {
         DIE("Hydrodynamic interactions (tea_on yes) are not ported to this backend yet.");
@@ -81,6 +82,10 @@ Parameters loadParameters(const char* configFile, int argc, char** argv) {
         par.dcdAng.push_back(maskedParameterForRun("dcd_ang", traj));
         par.restartXyz.push_back(maskedParameterForRun("restart_xyz", traj));
         par.restartAng.push_back(maskedParameterForRun("restart_ang", traj));
+        char buf[4096];
+        getMaskedParameterWithReplacement(buf, "state_file", "NONE", std::to_string(traj).c_str(),
+                                          "<run>");
+        par.stateFile.push_back(strcmp(buf, "NONE") == 0 ? "" : buf);
     }
 
     // --- force field ---
