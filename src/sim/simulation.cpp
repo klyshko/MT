@@ -66,15 +66,19 @@ void runSimulation(Parameters& par, Topology& top, std::vector<Coord>& r, Backen
 
         if (par.tubeLength || par.onTubeGraph)
             std::copy(view.onTubule, view.onTubule + NT, view.onTubulePrev);
-        if (par.tubeLength && step != 0) {
-            tubeCount = measureTubeLength(par, view, step);
-            if (par.constConc) maintainConcentration(par, top, view, tubeCount);
-        }
+        if (par.tubeLength && step != 0) tubeCount = measureTubeLength(par, view, step);
+        // Contact graph of this frame; with on_tube = graph the free-tubulin count of the
+        // chemostat is everything not connected to a protofilament seed.
+        const std::vector<LatticeMetrics> lat = lattice.analyse(view, step);
+        if (par.onTubeGraph)
+            for (int t = 0; t < par.Ntr && t < static_cast<int>(lat.size()); t++)
+                tubeCount[t] = lat[t].latticeMonomers;
+        if (par.tubeLength && step != 0 && par.constConc)
+            maintainConcentration(par, top, view, tubeCount);
 
         printf("Saving coordinates at step %lld\n", step);
         timer.report(step, par.steps);
         if (par.hydrolysis) printGdpCount(par, view);
-        lattice.analyse(view, step);
         out.writeFrame(view.r);
         out.writeState(view.gtp, view.extra, step);
         if (par.hydrolysis && step % (par.stride * 10) == 0)

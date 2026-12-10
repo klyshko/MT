@@ -4,6 +4,9 @@
 #include <cstdio>
 #include <cstdlib>
 
+// Minimum distance between a newly inserted monomer and any particle already in the box (nm).
+#define MD_INSERT_CLEARANCE 8.0f
+
 std::vector<int> measureTubeLength(const Parameters& par, const SharedView& view, long long step) {
     if (step == 0) fclose(fopen("mt_len.dat", "w"));
     std::vector<int> count(par.Ntr, 0);
@@ -59,14 +62,44 @@ bool maintainConcentration(const Parameters& par, const Topology& top, const Sha
                 if (!(view.extra[p] && top.monType[i] == 0)) continue;
                 view.extra[p] = 0;
                 view.extra[p + 1] = 0;
-                float x, y;
-                do {  // uniform point in the cylinder cross-section
-                    x = par.repR - 2 * (rand() % static_cast<int>(par.repR));
-                    y = par.repR - 2 * (rand() % static_cast<int>(par.repR));
-                } while (x * x + y * y > par.repR * par.repR);
+                float x, y, z;
+                if (par.insertInBox) {
+                    // Uniform random place inside the box with both monomers at least
+                    // MD_INSERT_CLEARANCE from every particle already there.
+                    const float rmax = par.repR - MD_INSERT_CLEARANCE;
+                    const float zlo = par.repLeftBorder + MD_INSERT_CLEARANCE;
+                    const float zhi = par.repLeftBorder + par.zs[tr] - 2 * MD_R_MON -
+                                      MD_INSERT_CLEARANCE;
+                    for (int attempt = 0;; attempt++) {
+                        do {
+                            x = rmax * (2.0f * rand() / RAND_MAX - 1.0f);
+                            y = rmax * (2.0f * rand() / RAND_MAX - 1.0f);
+                        } while (x * x + y * y > rmax * rmax);
+                        z = zlo + (zhi - zlo) * rand() / RAND_MAX;
+                        bool clear = true;
+                        for (int j = 0; j < N && clear; j++) {
+                            const int q = j + tr * N;
+                            if (view.extra[q] || q == p || q == p + 1) continue;
+                            const float dx = view.r[q].x - x, dy = view.r[q].y - y;
+                            const float dz1 = view.r[q].z - z, dz2 = dz1 - 2 * MD_R_MON;
+                            const float c2 = MD_INSERT_CLEARANCE * MD_INSERT_CLEARANCE;
+                            clear = dx * dx + dy * dy + std::fmin(dz1 * dz1, dz2 * dz2) >= c2;
+                        }
+                        if (clear) break;
+                        if (attempt > 10000) {
+                            printf("No free place to insert a dimer in trajectory[%d]\n", tr);
+                            break;
+                        }
+                    }
+                } else {
+                    do {  // uniform point in the cylinder cross-section
+                        x = par.repR - 2 * (rand() % static_cast<int>(par.repR));
+                        y = par.repR - 2 * (rand() % static_cast<int>(par.repR));
+                    } while (x * x + y * y > par.repR * par.repR);
+                    z = par.zs[tr] + par.repLeftBorder + 3 * 2 * MD_R_MON;
+                }
                 printf("New x,y coordinates for extra particle: %f  %f index: %d\n", x, y, p);
                 numExtra -= 2;
-                const float z = par.zs[tr] + par.repLeftBorder + 3 * 2 * MD_R_MON;
                 view.r[p].x = x;
                 view.r[p].y = y;
                 view.r[p].z = z;

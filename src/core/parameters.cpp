@@ -71,6 +71,7 @@ Parameters loadParameters(const char* configFile, int argc, char** argv) {
     par.fix = getIntegerParameter("fix", 1);
     par.Ntr = getIntegerParameter("runnum", 1);
     par.isAssembly = yesNo("is_assembly", 1);
+    par.freeAssociation = yesNo("free_association", 1);
     par.tubeLength = yesNo("tubule_length", 1);
     par.outEnergy = yesNo("output_energy", 1);
     par.outForce = yesNo("output_force", 0);
@@ -111,6 +112,14 @@ Parameters loadParameters(const char* configFile, int argc, char** argv) {
         if (mode && strcmp(mode, "graph") == 0) par.onTubeGraph = true;
         else if (!mode || strcmp(mode, "geometry") != 0)
             DIE("on_tube must be geometry or graph, got %s", buf);
+    }
+    {
+        char buf[256];
+        getParameter(buf, "insert_region", "top", 1);
+        const char* mode = strtok(buf, " \t");
+        if (mode && strcmp(mode, "box") == 0) par.insertInBox = true;
+        else if (!mode || strcmp(mode, "top") != 0)
+            DIE("insert_region must be top or box, got %s", buf);
     }
 
     // --- force field ---
@@ -233,6 +242,7 @@ DeviceParams makeDeviceParams(const Parameters& par, const Topology& top) {
     d.repLeftBorder = par.repLeftBorder;
     for (int t = 0; t < par.Ntr; t++) d.zs[t] = par.zs[t];
     d.isAssembly = par.isAssembly;
+    d.noFreeBonds = par.freeAssociation ? 0 : 1;
     d.ljPairsUpdateFreq = par.ljPairsUpdateFreq;
     d.hydrolysis = par.hydrolysis;
     d.hydroStep = par.hydroStep > INT_MAX ? INT_MAX : static_cast<int>(par.hydroStep);

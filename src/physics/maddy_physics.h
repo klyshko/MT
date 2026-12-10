@@ -138,6 +138,8 @@ struct DeviceParams {
     int ljPairsUpdateFreq;  // steps between neighbour/bond list rebuilds
     int hydrolysis;         // GTP hydrolysis Monte Carlo on/off
     int hydroStep;          // steps between hydrolysis attempts
+    int noFreeBonds;        // free_association = no: no Morse bond (or bending) between two
+                            // monomers that are both off the tube
     float zs[MD_MAX_TRAJ];  // per-trajectory height of the confining cylinder
 };
 
@@ -462,6 +464,7 @@ MD_INLINE Coord md_force_on(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE 
     for (int k = 0; k < longCount[p]; k++) {
         float R;
         const int j = md_decode_axial(longList[P.maxLongitudinal * p + k], R);
+        if (P.noFreeBonds && onTubule[p] == 0 && onTubule[j + base] == 0) continue;
         const Coord rj = r[j + base];
         const SiteBond s = md_site_bond_m(ri, Fi, md_axial_site(R), rj, rot[j], md_axial_site(-R));
 
@@ -493,6 +496,7 @@ MD_INLINE Coord md_force_on(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE 
     for (int k = 0; k < latCount[p]; k++) {
         V3 a, b;
         const int j = md_decode_lateral(latList[P.maxLateral * p + k], a, b);
+        if (P.noFreeBonds && onTubule[p] == 0 && onTubule[j + base] == 0) continue;
         const Coord rj = r[j + base];
         const SiteBond s = md_site_bond_m(ri, Fi, a, rj, rot[j], b);
 
@@ -707,6 +711,7 @@ MD_INLINE void md_compute_energy(int p, MD_CONSTANT const DeviceParams& P, MD_DE
         for (int k = 0; k < longCount[p]; k++) {
             float R;
             const int j = md_decode_axial(longList[P.maxLongitudinal * p + k], R);
+            if (P.noFreeBonds && onTubule[p] == 0 && onTubule[j + base] == 0) continue;
             const Coord rj = r[j + base];
             const SiteBond s = md_site_bond(ri, Fi, md_axial_site(R), rj, md_axial_site(-R));
             U_long += md_morse(P.D_long, P.A_long, s.dist);
@@ -727,6 +732,7 @@ MD_INLINE void md_compute_energy(int p, MD_CONSTANT const DeviceParams& P, MD_DE
         for (int k = 0; k < latCount[p]; k++) {
             V3 a, b;
             const int j = md_decode_lateral(latList[P.maxLateral * p + k], a, b);
+            if (P.noFreeBonds && onTubule[p] == 0 && onTubule[j + base] == 0) continue;
             const Coord rj = r[j + base];
             const SiteBond s = md_site_bond(ri, Fi, a, rj, b);
             const float D = (monType[ind] != monType[j]) ? P.D_lat / P.seamCoeff : P.D_lat;

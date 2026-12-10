@@ -39,6 +39,13 @@ Config files: `config.conf` (run control, files), `forcefield.conf` (potentials)
 `dcd/state_<run>.txt`: one line per frame with a 0 = GDP / 1 = GTP / 2 = reservoir code per
 particle), and the lattice-graph keys below.
 
+## Growth: free tubulin options
+
+Two keys of `config.conf` for growth runs with `is_const_conc yes` (defaults keep the original behaviour):
+
+- `free_association no` — two monomers that are both off the tube do not bond (no Morse attraction or bending between them), so free tubulin stays as single dimers and only adds to the microtubule. Best with `on_tube graph`, which also makes the chemostat count free tubulin from the contact graph.
+- `insert_region box` — the chemostat puts each new dimer at a random place inside the box, at least 8 nm from every particle. The default, `top`, inserts just above the box top; at the paper viscosity a dimer diffuses only ~15 nm in 200 us, so dimers inserted there need ~100 ms to reach a seed at the bottom of a 400 nm box.
+
 ## Paper parameter set (MT shortening)
 
 `examples/disassembly_paper/` runs disassembly with the shortening force field of the CSBJ 2022

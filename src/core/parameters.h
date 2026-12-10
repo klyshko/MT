@@ -41,6 +41,12 @@ struct Parameters {
     // (GDP -> GTP): "geometry" = radius/tilt window (original), "graph" = connected to a
     // protofilament seed in the contact graph.
     bool onTubeGraph = false;
+    // free_association = no: two monomers that are both off the tube do not bond (no Morse
+    // attraction or bending between them), so free tubulin cannot form oligomers.
+    bool freeAssociation = true;
+    // insert_region = box: the chemostat puts new dimers at random free places inside the box
+    // (well mixed); top (original): just above the box top, from where they must diffuse in.
+    bool insertInBox = false;
 
     // --- force field (forcefield file) ---
     float A_long = 0, A_lat = 0, D_long = 0, D_lat = 0, seamCoeff = 1;
