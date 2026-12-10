@@ -1,0 +1,2552 @@
+{
+  "gpu_requested": "RTX-PRO-6000",
+  "cuda_architectures": "90-virtual",
+  "nvidia_smi": "Thu Dec 10 17:56:57 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA RTX PRO 6000 Blac...    On  |   00000000:42:00.0 Off |                    0 |\n| N/A   28C    P0             86W /  600W |      13MiB /  97887MiB |      7%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n",
+  "mode": "validate",
+  "elapsed_seconds": 17.613319971,
+  "results": [
+    {
+      "config": {
+        "example": "disassembly",
+        "replicas": 2,
+        "steps": 300,
+        "stride": 10,
+        "env": {
+          "MADDY_CUDA_MODE": "graph"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 4.66855482,
+      "steps_per_second": 15063.7,
+      "replica_steps_per_second": 30127.4,
+      "kernel": [
+        "CUDA kernel: multi-block CUDA graph (128 threads)"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 36.48,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 2.3227185010910034e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 1.9073486328125e-06,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "assembly",
+        "replicas": 2,
+        "steps": 300,
+        "stride": 10,
+        "env": {
+          "MADDY_CUDA_MODE": "graph"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 0.28870369299999954,
+      "steps_per_second": 16725.9,
+      "replica_steps_per_second": 33451.8,
+      "kernel": [
+        "CUDA kernel: multi-block CUDA graph (128 threads)"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 36.37,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 4.57763671875e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 8.020550012588501e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 5.340576171875e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 3.7923455238342285e-06,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 2,
+        "steps": 300,
+        "stride": 10,
+        "env": {
+          "MADDY_CUDA_MODE": "graph"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 0.2823298860000003,
+      "steps_per_second": 7412.9,
+      "replica_steps_per_second": 14825.8,
+      "kernel": [
+        "CUDA kernel: multi-block CUDA graph (128 threads)"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 83.88,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 1.895427703857422e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 1.9431114196777344e-05,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "assembly_paper",
+        "replicas": 2,
+        "steps": 300,
+        "stride": 10,
+        "env": {
+          "MADDY_CUDA_MODE": "graph"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 0.23042272300000022,
+      "steps_per_second": 21284.2,
+      "replica_steps_per_second": 42568.4,
+      "kernel": [
+        "CUDA kernel: multi-block CUDA graph (128 threads)"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 29.26,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 7.99819827079773e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 5.003064870834351e-06,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 3,
+        "steps": 300,
+        "stride": 13,
+        "env": {
+          "MADDY_CUDA_CACHE": "0"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 0.27521176800000013,
+      "steps_per_second": 12980.2,
+      "replica_steps_per_second": 38940.600000000006,
+      "kernel": [
+        "CUDA kernel: cache=0 own=1 threads=1024 registers=64 shared=0 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 20.78,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 1.728534698486328e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 1.5616416931152344e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 2,
+          "field": "dcd",
+          "max_error": 0.0001220703125,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 2,
+          "field": "dcd_ang",
+          "max_error": 1.823902130126953e-05,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 3,
+        "steps": 300,
+        "stride": 13,
+        "env": {
+          "MADDY_CUDA_CACHE": "1"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 0.31572210099999953,
+      "steps_per_second": 13484.7,
+      "replica_steps_per_second": 40454.100000000006,
+      "kernel": [
+        "CUDA kernel: cache=1 own=1 threads=1024 registers=64 shared=16224 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 16.89,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 1.728534698486328e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 1.5616416931152344e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 2,
+          "field": "dcd",
+          "max_error": 0.0001220703125,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 2,
+          "field": "dcd_ang",
+          "max_error": 1.823902130126953e-05,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly",
+        "replicas": 2,
+        "steps": 300,
+        "stride": 13,
+        "overrides": [
+          "is_assembly=no"
+        ]
+      },
+      "backend": "cuda",
+      "process_seconds": 0.3465799579999995,
+      "steps_per_second": 31548.7,
+      "replica_steps_per_second": 63097.4,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=544 registers=64 shared=12480 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 7.67,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 1.52587890625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 1.7508864402770996e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 1.52587890625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 1.6093254089355469e-06,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly",
+        "replicas": 2,
+        "steps": 300,
+        "stride": 13,
+        "overrides": [
+          "LJ_on=no"
+        ]
+      },
+      "backend": "cuda",
+      "process_seconds": 0.23579658200000075,
+      "steps_per_second": 23495.9,
+      "replica_steps_per_second": 46991.8,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=544 registers=64 shared=12480 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 16.25,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 2.1830201148986816e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 1.6223639249801636e-06,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly",
+        "replicas": 2,
+        "steps": 300,
+        "stride": 13,
+        "overrides": [
+          "LJ_regularization=yes"
+        ]
+      },
+      "backend": "cuda",
+      "process_seconds": 0.2771243040000009,
+      "steps_per_second": 30453.7,
+      "replica_steps_per_second": 60907.4,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=544 registers=64 shared=12480 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 8.41,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 1.52587890625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 1.7508864402770996e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 1.52587890625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 1.6093254089355469e-06,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly",
+        "replicas": 2,
+        "steps": 300,
+        "stride": 13,
+        "overrides": [
+          "hydrolysis=no"
+        ]
+      },
+      "backend": "cuda",
+      "process_seconds": 0.289211525999999,
+      "steps_per_second": 34842.6,
+      "replica_steps_per_second": 69685.2,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=544 registers=64 shared=12480 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 7.97,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 1.737847924232483e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 1.5096738934516907e-06,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly",
+        "size": "120",
+        "replicas": 2,
+        "steps": 300,
+        "stride": 13
+      },
+      "backend": "cuda",
+      "process_seconds": 0.31035664999999923,
+      "steps_per_second": 11140.2,
+      "replica_steps_per_second": 22280.4,
+      "kernel": [
+        "CUDA kernel: cache=6 own=2 threads=1024 registers=56 shared=37440 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 32.76,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 3.948807716369629e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 3.6656856536865234e-06,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly",
+        "replicas": 2,
+        "steps": 300,
+        "stride": 10
+      },
+      "backend": "cuda",
+      "process_seconds": 0.22320540499999986,
+      "steps_per_second": 26234.5,
+      "replica_steps_per_second": 52469.0,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=544 registers=64 shared=12480 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 8.86,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 1.52587890625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 1.7173588275909424e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 1.52587890625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 1.7918646335601807e-06,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "assembly",
+        "replicas": 2,
+        "steps": 300,
+        "stride": 10
+      },
+      "backend": "cuda",
+      "process_seconds": 0.2230391350000005,
+      "steps_per_second": 37337.4,
+      "replica_steps_per_second": 74674.8,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=416 registers=64 shared=9360 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 6.04,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 4.57763671875e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 1.1317431926727295e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 4.090368747711182e-06,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 2,
+        "steps": 300,
+        "stride": 10
+      },
+      "backend": "cuda",
+      "process_seconds": 0.2587042540000013,
+      "steps_per_second": 15158.1,
+      "replica_steps_per_second": 30316.2,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 18.74,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 1.9073486328125e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 1.7642974853515625e-05,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "assembly_paper",
+        "replicas": 2,
+        "steps": 300,
+        "stride": 10
+      },
+      "backend": "cuda",
+      "process_seconds": 0.23853090099999896,
+      "steps_per_second": 39568.0,
+      "replica_steps_per_second": 79136.0,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=704 registers=64 shared=16272 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 7.68,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 4.239380359649658e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 3.91155481338501e-06,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 142,
+        "steps": 103,
+        "stride": 13,
+        "overrides": [
+          "repulsive_walls=yes",
+          "rep_h=50"
+        ]
+      },
+      "backend": "cuda",
+      "process_seconds": 0.650408704000002,
+      "steps_per_second": 415.7,
+      "replica_steps_per_second": 59029.4,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 18.08,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 7.3909759521484375e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 1.239776611328125e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 2,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 2,
+          "field": "dcd_ang",
+          "max_error": 6.794929504394531e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 3,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 3,
+          "field": "dcd_ang",
+          "max_error": 7.867813110351562e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 4,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 4,
+          "field": "dcd_ang",
+          "max_error": 8.58306884765625e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 5,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 5,
+          "field": "dcd_ang",
+          "max_error": 7.987022399902344e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 6,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 6,
+          "field": "dcd_ang",
+          "max_error": 1.1444091796875e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 7,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 7,
+          "field": "dcd_ang",
+          "max_error": 6.318092346191406e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 8,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 8,
+          "field": "dcd_ang",
+          "max_error": 8.821487426757812e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 9,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 9,
+          "field": "dcd_ang",
+          "max_error": 9.655952453613281e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 10,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 10,
+          "field": "dcd_ang",
+          "max_error": 1.4781951904296875e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 11,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 11,
+          "field": "dcd_ang",
+          "max_error": 1.3113021850585938e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 12,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 12,
+          "field": "dcd_ang",
+          "max_error": 1.7404556274414062e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 13,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 13,
+          "field": "dcd_ang",
+          "max_error": 1.1801719665527344e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 14,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 14,
+          "field": "dcd_ang",
+          "max_error": 1.5735626220703125e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 15,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 15,
+          "field": "dcd_ang",
+          "max_error": 6.556510925292969e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 16,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 16,
+          "field": "dcd_ang",
+          "max_error": 7.510185241699219e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 17,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 17,
+          "field": "dcd_ang",
+          "max_error": 1.3589859008789062e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 18,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 18,
+          "field": "dcd_ang",
+          "max_error": 5.7220458984375e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 19,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 19,
+          "field": "dcd_ang",
+          "max_error": 9.059906005859375e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 20,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 20,
+          "field": "dcd_ang",
+          "max_error": 1.0013580322265625e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 21,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 21,
+          "field": "dcd_ang",
+          "max_error": 9.059906005859375e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 22,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 22,
+          "field": "dcd_ang",
+          "max_error": 8.821487426757812e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 23,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 23,
+          "field": "dcd_ang",
+          "max_error": 1.0728836059570312e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 24,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 24,
+          "field": "dcd_ang",
+          "max_error": 6.496906280517578e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 25,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 25,
+          "field": "dcd_ang",
+          "max_error": 1.3232231140136719e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 26,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 26,
+          "field": "dcd_ang",
+          "max_error": 1.0251998901367188e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 27,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 27,
+          "field": "dcd_ang",
+          "max_error": 1.0609626770019531e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 28,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 28,
+          "field": "dcd_ang",
+          "max_error": 1.5020370483398438e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 29,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 29,
+          "field": "dcd_ang",
+          "max_error": 1.5735626220703125e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 30,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 30,
+          "field": "dcd_ang",
+          "max_error": 9.417533874511719e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 31,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 31,
+          "field": "dcd_ang",
+          "max_error": 6.4373016357421875e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 32,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 32,
+          "field": "dcd_ang",
+          "max_error": 1.3232231140136719e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 33,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 33,
+          "field": "dcd_ang",
+          "max_error": 9.894371032714844e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 34,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 34,
+          "field": "dcd_ang",
+          "max_error": 9.894371032714844e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 35,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 35,
+          "field": "dcd_ang",
+          "max_error": 1.3947486877441406e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 36,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 36,
+          "field": "dcd_ang",
+          "max_error": 1.5854835510253906e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 37,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 37,
+          "field": "dcd_ang",
+          "max_error": 1.1920928955078125e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 38,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 38,
+          "field": "dcd_ang",
+          "max_error": 1.621246337890625e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 39,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 39,
+          "field": "dcd_ang",
+          "max_error": 8.58306884765625e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 40,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 40,
+          "field": "dcd_ang",
+          "max_error": 1.1444091796875e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 41,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 41,
+          "field": "dcd_ang",
+          "max_error": 9.894371032714844e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 42,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 42,
+          "field": "dcd_ang",
+          "max_error": 1.1920928955078125e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 43,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 43,
+          "field": "dcd_ang",
+          "max_error": 8.225440979003906e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 44,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 44,
+          "field": "dcd_ang",
+          "max_error": 1.2040138244628906e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 45,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 45,
+          "field": "dcd_ang",
+          "max_error": 9.775161743164062e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 46,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 46,
+          "field": "dcd_ang",
+          "max_error": 2.0503997802734375e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 47,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 47,
+          "field": "dcd_ang",
+          "max_error": 6.198883056640625e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 48,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 48,
+          "field": "dcd_ang",
+          "max_error": 1.4424324035644531e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 49,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 49,
+          "field": "dcd_ang",
+          "max_error": 1.1682510375976562e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 50,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 50,
+          "field": "dcd_ang",
+          "max_error": 8.225440979003906e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 51,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 51,
+          "field": "dcd_ang",
+          "max_error": 1.1682510375976562e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 52,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 52,
+          "field": "dcd_ang",
+          "max_error": 1.0013580322265625e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 53,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 53,
+          "field": "dcd_ang",
+          "max_error": 1.5854835510253906e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 54,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 54,
+          "field": "dcd_ang",
+          "max_error": 1.4662742614746094e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 55,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 55,
+          "field": "dcd_ang",
+          "max_error": 7.987022399902344e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 56,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 56,
+          "field": "dcd_ang",
+          "max_error": 1.3828277587890625e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 57,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 57,
+          "field": "dcd_ang",
+          "max_error": 1.1563301086425781e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 58,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 58,
+          "field": "dcd_ang",
+          "max_error": 1.2755393981933594e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 59,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 59,
+          "field": "dcd_ang",
+          "max_error": 8.463859558105469e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 60,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 60,
+          "field": "dcd_ang",
+          "max_error": 1.049041748046875e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 61,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 61,
+          "field": "dcd_ang",
+          "max_error": 1.1205673217773438e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 62,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 62,
+          "field": "dcd_ang",
+          "max_error": 8.344650268554688e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 63,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 63,
+          "field": "dcd_ang",
+          "max_error": 8.702278137207031e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 64,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 64,
+          "field": "dcd_ang",
+          "max_error": 7.033348083496094e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 65,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 65,
+          "field": "dcd_ang",
+          "max_error": 1.3232231140136719e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 66,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 66,
+          "field": "dcd_ang",
+          "max_error": 6.794929504394531e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 67,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 67,
+          "field": "dcd_ang",
+          "max_error": 8.58306884765625e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 68,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 68,
+          "field": "dcd_ang",
+          "max_error": 8.940696716308594e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 69,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 69,
+          "field": "dcd_ang",
+          "max_error": 6.9141387939453125e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 70,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 70,
+          "field": "dcd_ang",
+          "max_error": 1.0251998901367188e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 71,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 71,
+          "field": "dcd_ang",
+          "max_error": 7.867813110351562e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 72,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 72,
+          "field": "dcd_ang",
+          "max_error": 5.602836608886719e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 73,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 73,
+          "field": "dcd_ang",
+          "max_error": 8.106231689453125e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 74,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 74,
+          "field": "dcd_ang",
+          "max_error": 1.0251998901367188e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 75,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 75,
+          "field": "dcd_ang",
+          "max_error": 1.0251998901367188e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 76,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 76,
+          "field": "dcd_ang",
+          "max_error": 1.3828277587890625e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 77,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 77,
+          "field": "dcd_ang",
+          "max_error": 3.4570693969726562e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 78,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 78,
+          "field": "dcd_ang",
+          "max_error": 1.6450881958007812e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 79,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 79,
+          "field": "dcd_ang",
+          "max_error": 9.179115295410156e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 80,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 80,
+          "field": "dcd_ang",
+          "max_error": 9.894371032714844e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 81,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 81,
+          "field": "dcd_ang",
+          "max_error": 1.2993812561035156e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 82,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 82,
+          "field": "dcd_ang",
+          "max_error": 1.0609626770019531e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 83,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 83,
+          "field": "dcd_ang",
+          "max_error": 7.748603820800781e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 84,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 84,
+          "field": "dcd_ang",
+          "max_error": 9.5367431640625e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 85,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 85,
+          "field": "dcd_ang",
+          "max_error": 9.894371032714844e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 86,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 86,
+          "field": "dcd_ang",
+          "max_error": 1.6450881958007812e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 87,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 87,
+          "field": "dcd_ang",
+          "max_error": 1.0132789611816406e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 88,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 88,
+          "field": "dcd_ang",
+          "max_error": 1.0728836059570312e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 89,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 89,
+          "field": "dcd_ang",
+          "max_error": 7.152557373046875e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 90,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 90,
+          "field": "dcd_ang",
+          "max_error": 1.0251998901367188e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 91,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 91,
+          "field": "dcd_ang",
+          "max_error": 7.152557373046875e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 92,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 92,
+          "field": "dcd_ang",
+          "max_error": 1.1682510375976562e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 93,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 93,
+          "field": "dcd_ang",
+          "max_error": 9.298324584960938e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 94,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 94,
+          "field": "dcd_ang",
+          "max_error": 1.5616416931152344e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 95,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 95,
+          "field": "dcd_ang",
+          "max_error": 7.033348083496094e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 96,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 96,
+          "field": "dcd_ang",
+          "max_error": 1.4662742614746094e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 97,
+          "field": "dcd",
+          "max_error": 0.0001220703125,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 97,
+          "field": "dcd_ang",
+          "max_error": 1.5854835510253906e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 98,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 98,
+          "field": "dcd_ang",
+          "max_error": 1.2636184692382812e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 99,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 99,
+          "field": "dcd_ang",
+          "max_error": 8.58306884765625e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 100,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 100,
+          "field": "dcd_ang",
+          "max_error": 1.3589859008789062e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 101,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 101,
+          "field": "dcd_ang",
+          "max_error": 8.344650268554688e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 102,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 102,
+          "field": "dcd_ang",
+          "max_error": 1.049041748046875e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 103,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 103,
+          "field": "dcd_ang",
+          "max_error": 8.344650268554688e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 104,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 104,
+          "field": "dcd_ang",
+          "max_error": 1.3828277587890625e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 105,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 105,
+          "field": "dcd_ang",
+          "max_error": 7.748603820800781e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 106,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 106,
+          "field": "dcd_ang",
+          "max_error": 1.0728836059570312e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 107,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 107,
+          "field": "dcd_ang",
+          "max_error": 7.510185241699219e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 108,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 108,
+          "field": "dcd_ang",
+          "max_error": 7.748603820800781e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 109,
+          "field": "dcd",
+          "max_error": 0.00018310546875,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 109,
+          "field": "dcd_ang",
+          "max_error": 1.3589859008789062e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 110,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 110,
+          "field": "dcd_ang",
+          "max_error": 3.3080577850341797e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 111,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 111,
+          "field": "dcd_ang",
+          "max_error": 1.5974044799804688e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 112,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 112,
+          "field": "dcd_ang",
+          "max_error": 1.1801719665527344e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 113,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 113,
+          "field": "dcd_ang",
+          "max_error": 8.940696716308594e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 114,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 114,
+          "field": "dcd_ang",
+          "max_error": 7.62939453125e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 115,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 115,
+          "field": "dcd_ang",
+          "max_error": 6.079673767089844e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 116,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 116,
+          "field": "dcd_ang",
+          "max_error": 1.4424324035644531e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 117,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 117,
+          "field": "dcd_ang",
+          "max_error": 6.079673767089844e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 118,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 118,
+          "field": "dcd_ang",
+          "max_error": 8.702278137207031e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 119,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 119,
+          "field": "dcd_ang",
+          "max_error": 1.2516975402832031e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 120,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 120,
+          "field": "dcd_ang",
+          "max_error": 1.5020370483398438e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 121,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 121,
+          "field": "dcd_ang",
+          "max_error": 7.748603820800781e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 122,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 122,
+          "field": "dcd_ang",
+          "max_error": 1.0251998901367188e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 123,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 123,
+          "field": "dcd_ang",
+          "max_error": 8.225440979003906e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 124,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 124,
+          "field": "dcd_ang",
+          "max_error": 6.556510925292969e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 125,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 125,
+          "field": "dcd_ang",
+          "max_error": 5.9604644775390625e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 126,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 126,
+          "field": "dcd_ang",
+          "max_error": 8.702278137207031e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 127,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 127,
+          "field": "dcd_ang",
+          "max_error": 8.702278137207031e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 128,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 128,
+          "field": "dcd_ang",
+          "max_error": 7.033348083496094e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 129,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 129,
+          "field": "dcd_ang",
+          "max_error": 1.1563301086425781e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 130,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 130,
+          "field": "dcd_ang",
+          "max_error": 8.52346420288086e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 131,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 131,
+          "field": "dcd_ang",
+          "max_error": 8.702278137207031e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 132,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 132,
+          "field": "dcd_ang",
+          "max_error": 1.1801719665527344e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 133,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 133,
+          "field": "dcd_ang",
+          "max_error": 1.239776611328125e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 134,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 134,
+          "field": "dcd_ang",
+          "max_error": 6.556510925292969e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 135,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 135,
+          "field": "dcd_ang",
+          "max_error": 1.621246337890625e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 136,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 136,
+          "field": "dcd_ang",
+          "max_error": 9.298324584960938e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 137,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 137,
+          "field": "dcd_ang",
+          "max_error": 7.867813110351562e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 138,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 138,
+          "field": "dcd_ang",
+          "max_error": 1.2755393981933594e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 139,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 139,
+          "field": "dcd_ang",
+          "max_error": 1.1086463928222656e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 140,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 140,
+          "field": "dcd_ang",
+          "max_error": 9.059906005859375e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 141,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 141,
+          "field": "dcd_ang",
+          "max_error": 5.245208740234375e-06,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 2,
+        "steps": 300,
+        "stride": 13,
+        "overrides": [
+          "a_barr_long=3.4",
+          "a_barr_lat=1.9"
+        ]
+      },
+      "backend": "cuda",
+      "process_seconds": 0.25600017399999686,
+      "steps_per_second": 17925.8,
+      "replica_steps_per_second": 35851.6,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 16.75,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 2.0503997802734375e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 1.8715858459472656e-05,
+          "tolerance": 0.0002
+        }
+      ]
+    }
+  ],
+  "source_snapshot": "maddy-cuda-5a31aa917bb30dd4"
+}

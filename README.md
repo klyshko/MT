@@ -14,6 +14,36 @@ RTX PRO 6000 Blackwell**. Use **142 replicas on L40S** for slightly lower cost p
 See [CUDA build instructions, measured results, and Modal workflow](docs/cuda-performance.md).
 The CUDA preset is `examples/disassembly_cuda/`.
 
+## CUDA improvements relative to master
+
+Measured December 10, 2026 on one RTX PRO 6000 Blackwell allocation: **64 replicas ×
+1,014 beads**, 10,000 steps per run, 200 ps timestep, output every 2,000 steps.
+Three repetitions per commit; the table reports median simulation wall throughput.
+Every speedup uses the pinned `master` commit as its baseline.
+
+| Commit | Cumulative changes | Steps/s per replica | Speedup vs master | Improvement vs master |
+|---|---|---:|---:|---:|
+| `e5cbb9c` | Original CUDA on `master` (baseline) | 166.5 | 1.00× | +0.0% |
+| `a80b7a7` | Native CUDA backend, batched asynchronous stepping, resident buffers, optimized force/RNG work; includes the preceding Metal-port refactor | 57,356.9 | 344.48× | +34,347.5% |
+| `925812b` | Keep complete coordinate/angle state in shared memory across force, neighbor search and integration steps | 68,823.7 | 413.34× | +41,234.3% |
+
+Master synchronizes the GPU after each checked kernel launch; the optimized backend batches
+up to 1,000 steps per launch. The cumulative gains above include removal of those repeated
+host/device round trips and depend on this GPU/CPU setup. Master has a fixed 100-entry
+per-replica array, so all revisions use a safe common batch of 64.
+
+This short comparison uses `on_tube=geometry`, which master supports, with energy/state/lattice
+output off. Its frequent output makes these rates different from the normal paper preset:
+**188 replicas and stride 250,000 reached 114,080 steps/s, or 21.45 million replica-steps/s**.
+The shared-state change alone improved that longer paired benchmark by **37.6%**.
+
+[Protocol and reproduction](docs/benchmarks/master_comparison.md) ·
+[Raw commit-comparison results](docs/benchmarks/raw/master_comparison.json) ·
+[Production-stride results](docs/benchmarks/cuda_cache_results.md).
+
+Tests rerun: **17 CPU/CUDA cases, five DCD comparison guards, and the 300-step CPU/Metal
+regression passed**. All nine historical-commit benchmark runs produced finite saved trajectories.
+
 ## Build
 
 macOS (Xcode Command Line Tools are enough):
