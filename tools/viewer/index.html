@@ -21,6 +21,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,sys
 .band{padding:clamp(18px,3vw,36px) max(3vw,16px)}
 h1{font:700 clamp(26px,3.4vw,40px)/1.08 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance;max-width:28ch}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -33,6 +34,22 @@ header{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px
 .figs span{color:var(--mute);font-size:13px}
 @media(max-width:760px){header{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding-top:14px;padding-bottom:14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.pick label{font-size:14px;color:var(--mute)}
+.pick select{max-width:min(100%,34em)}
+.pick .status{font-size:14px;color:var(--mute)}
+.pick .status.err{color:#ff8a7a}
+</style>
+<div class="pick band" id="pick" hidden>
+  <label for="runSel">Run folder</label>
+  <select id="runSel" aria-label="Run folder"></select>
+  <label for="nFrames">Frames</label>
+  <select id="nFrames" aria-label="Frames to load"><option value="150">150</option><option value="300" selected>300</option><option value="600">600</option><option value="1200">1200</option></select>
+  <button id="loadRun" type="button">Load</button>
+  <button id="rescan" type="button" title="Rescan run folders">Refresh list</button>
+  <span class="status" id="status" role="status"></span>
+</div>
 <header class="band">
   <div>
     <h1 id="title">Ten disassembly replicas on the Apple GPU</h1>
@@ -120,6 +137,9 @@ let D = null, P = [], G = [], mon = null;
 let frame = 0, rep = 0, playing = false, speed = 1, acc = 0, last = 0;
 let yaw = 0.6, pitch = 0.25, zoom = 1;
 let ext = {r: 20, z0: 0, z1: 100};
+let unit = {f: 1, name: 'µs'}, started = false;
+const usOf = step => step * D.dtPs / 1e6;
+const fmtT = us => { const v = us * unit.f; return `${v.toFixed(v < 10 ? 2 : 1)} ${unit.name}`; };
 
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -174,8 +194,8 @@ function paint(cv, r, z, horiz) {
 function drawAll() {
   paint($('main'), rep, zoom, true);  // tube lies along the wide stage, plus end to the right
   document.querySelectorAll('.th canvas').forEach((c, k) => paint(c, k, 1, false));
-  const step = D.steps[frame], us = step * D.dtPs / 1e6;
-  $('time').textContent = `t = ${us.toFixed(us < 10 ? 2 : 1)} µs · step ${step.toLocaleString()}`;
+  const step = D.steps[frame];
+  $('time').textContent = `t = ${fmtT(usOf(step))} · step ${step.toLocaleString()}`;
   $('frame').value = frame;
   drawCharts();
 }
@@ -187,19 +207,19 @@ function line(svg, xs, ys, xmax, ymin, ymax, fmt) {
   let h = '';
   for (const t of [ymin, (ymin + ymax) / 2, ymax]) h += `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="#1f2633"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end">${esc(fmt(t))}</text>`;
   const nt = W < 520 ? 3 : 5;
-  for (let k = 0; k <= nt; k++) { const v = xmax * k / nt; h += `<text x="${X(v)}" y="${H - 4}" text-anchor="middle">${esc(v.toFixed(v < 10 ? 1 : 0))}${k === nt ? ' µs' : ''}</text>`; }
+  for (let k = 0; k <= nt; k++) { const v = xmax * k / nt; h += `<text x="${X(v)}" y="${H - 4}" text-anchor="middle">${esc(v.toFixed(v < 10 ? 1 : 0))}${k === nt ? ' ' + unit.name : ''}</text>`; }
   ys.forEach((y, r) => { if (r !== rep) h += `<path d="${path(xs, y)}" fill="none" stroke="#4b5566" stroke-width="1.2"/>`; });
   h += `<path d="${path(xs, ys[rep])}" fill="none" stroke="var(--acc)" stroke-width="2.4"/>`;
-  const cx = X(D.steps[frame] * D.dtPs / 1e6);
+  const cx = X(usOf(D.steps[frame]) * unit.f);
   h += `<line x1="${cx}" x2="${cx}" y1="${T}" y2="${H - B}" stroke="#e8edf5" stroke-dasharray="3 3" opacity=".7"/>`;
   svg.innerHTML = h;
 }
 
 function drawCharts() {
-  const tmax = D.stateSteps[D.stateSteps.length - 1] * D.dtPs / 1e6 || 1;
-  const xs = D.stateSteps.map(s => s * D.dtPs / 1e6);
+  const tmax = usOf(D.stateSteps[D.stateSteps.length - 1]) * unit.f || 1;
+  const xs = D.stateSteps.map(s => usOf(s) * unit.f);
   line($('cGdp'), xs, D.gdpFrac, tmax, 0, 1, v => `${Math.round(v * 100)}%`);
-  const lx = D.tubeSteps.map(s => s * D.dtPs / 1e6);
+  const lx = D.tubeSteps.map(s => usOf(s) * unit.f);
   const all = D.tubeLen.flat(), lo = Math.floor(Math.min(...all)), hi = Math.ceil(Math.max(...all));
   const lo2 = Math.min(lo, hi - 10);  // at least a 10 nm window so flat lines stay readable
   line($('cLen'), lx, D.tubeLen, tmax, lo2, hi, v => v.toFixed(0));
@@ -225,15 +245,17 @@ function computeExtents() {
 }
 
 function summary() {
-  const T = D.totalSteps * D.dtPs / 1e6;
+  const T = usOf(D.totalSteps);
   const endGdp = D.gdpFrac.map(a => a[a.length - 1]), mean = endGdp.reduce((a, b) => a + b, 0) / endGdp.length;
   const L0 = D.tubeLen.map(a => a[0]), L1 = D.tubeLen.map(a => a[a.length - 1]);
   const dL = L1.reduce((a, b, k) => a + (b - L0[k]), 0) / L1.length;
-  const verdict = dL < -4 ? `tubes shortened by ${Math.abs(dL).toFixed(0)} nm on average`
+  const verdict = D.tubeSource === 'none' ? 'no length data'
+                : dL < -4 ? `tubes shortened by ${Math.abs(dL).toFixed(0)} nm on average`
                 : 'lattice still intact';
-  $('title').textContent = `${D.reps} replicas, ${T.toFixed(2)} µs: ${Math.round(mean * 100)}% of dimers hydrolysed, ${verdict}`;
+  $('title').textContent = `${D.run ? D.run + ': ' : ''}${D.reps} replicas, ${fmtT(T)}: ${Math.round(mean * 100)}% of dimers hydrolysed, ${verdict}`;
+  document.title = D.run ? `${D.run} · MADDY viewer` : 'MADDY disassembly replicas';
   const figs = [
-    [`${T.toFixed(2)} µs`, 'simulated per replica'],
+    [fmtT(T), D.running ? 'simulated so far, still running' : 'simulated per replica'],
     [`${(D.wallSeconds / 60).toFixed(1)} min`, D.device ? `on ${D.device}` : 'wall time'],
     [`${Math.round(D.stepsPerSec).toLocaleString()}`, 'steps per second, all replicas'],
     [`${D.atoms}`, 'monomers per replica'],
@@ -252,6 +274,13 @@ function tick(t) {
 }
 
 function setup() {
+  const tEnd = usOf(D.stateSteps[D.stateSteps.length - 1] || D.totalSteps);
+  unit = tEnd > 2000 ? {f: 1e-3, name: 'ms'} : {f: 1, name: 'µs'};
+  frame = 0; playing = false; $('play').textContent = 'Play';
+  $('note').textContent = 'Selected replica in amber, others in grey. ' + ({
+    lattice: 'Attached length from the contact graph: each protofilament up to its highest monomer still laterally bonded (lattice_<run>.dat).',
+    geometry: 'Lengths count monomers within the tube radius and tilt criteria of the MADDY code (mt_len.dat).',
+    none: 'No length data in this run folder.'})[D.tubeSource || 'geometry'];
   mon = b64(D.monType);
   P = D.pos.map(s => { const u = b64(s); return new Int16Array(u.buffer, u.byteOffset, u.byteLength / 2); });
   G = D.gtp.map(b64);
@@ -260,11 +289,14 @@ function setup() {
   document.querySelectorAll('.th').forEach((b, k) => b.addEventListener('click', () => select(k)));
   $('frame').max = D.frames - 1;
   summary();
-  $('load').remove();
-  select(0);
-  const ro = new ResizeObserver(() => drawAll());
-  ro.observe($('stage')); ro.observe($('thumbs')); ro.observe($('cGdp'));
-  requestAnimationFrame(tick);
+  $('load').hidden = true;
+  select(Math.min(rep, D.reps - 1));
+  if (!started) {
+    started = true;
+    const ro = new ResizeObserver(() => { if (D) drawAll(); });
+    ro.observe($('stage')); ro.observe($('thumbs')); ro.observe($('cGdp'));
+    requestAnimationFrame(tick);
+  }
 }
 
 // Controls
@@ -291,20 +323,79 @@ stage.addEventListener('pointerup', () => { drag = null; stage.style.cursor = 'g
 stage.addEventListener('wheel', e => { if (!D) return; e.preventDefault(); zoom = Math.max(0.5, Math.min(6, zoom * Math.exp(-e.deltaY * 0.0015))); drawAll(); }, {passive: false});
 
 // Load data with byte progress
-(async () => {
+async function fetchData(url, label) {
+  const ld = $('load');
+  ld.hidden = false; ld.textContent = `Loading ${label}…`;
+  const res = await fetch(url, {cache: 'no-store'});
+  if (!res.ok) {
+    let msg = `HTTP ${res.status}`;
+    try { msg = (await res.json()).error || msg; } catch (e) {}
+    throw new Error(msg);
+  }
+  const reader = res.body.getReader(), chunks = [];
+  let got = 0;
+  for (;;) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    ld.textContent = `Loading ${label}… ${(got / 1e6).toFixed(1)} MB`;
+  }
+  const buf = new Uint8Array(got); let o = 0;
+  for (const c of chunks) { buf.set(c, o); o += c.length; }
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+
+function setStatus(text, err) { $('status').textContent = text; $('status').classList.toggle('err', !!err); }
+
+async function loadRun() {
+  const id = $('runSel').value;
+  if (!id) return;
+  const frames = $('nFrames').value;
+  $('loadRun').disabled = true;
+  setStatus('Packing trajectories…');
   try {
-    const res = await fetch('data.json');
-    const reader = res.body.getReader(), chunks = [];
-    let got = 0;
-    for (;;) {
-      const {done, value} = await reader.read();
-      if (done) break;
-      chunks.push(value); got += value.length;
-      $('load').textContent = `Loading trajectories… ${(got / 1e6).toFixed(1)} MB`;
-    }
-    const buf = new Uint8Array(got); let o = 0;
-    for (const c of chunks) { buf.set(c, o); o += c.length; }
-    D = JSON.parse(new TextDecoder().decode(buf));
+    const t0 = performance.now();
+    D = await fetchData(`api/data?run=${encodeURIComponent(id)}&frames=${frames}`, id);
+    setup();
+    setStatus(`Loaded ${D.frames} of ${D.framesTotal} frames in ${((performance.now() - t0) / 1000).toFixed(1)} s${D.running ? ' · run still writing; Load again for newer frames' : ''}`);
+    history.replaceState(null, '', `?run=${encodeURIComponent(id)}&frames=${frames}`);
+  } catch (err) {
+    setStatus(`Could not load ${id}: ${err.message}`, true);
+    if (!D) $('load').textContent = 'Could not load the trajectory data.';
+  } finally {
+    $('loadRun').disabled = false;
+  }
+}
+
+async function listRuns(keep) {
+  const res = await fetch('api/runs', {cache: 'no-store'});
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const {runs} = await res.json();
+  const sel = $('runSel'), prev = keep || sel.value;
+  sel.innerHTML = runs.map(r => {
+    const when = new Date(r.modified * 1000).toLocaleString([], {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'});
+    const tag = r.running ? ' · running' : r.finished ? '' : ' · stopped early';
+    return `<option value="${esc(r.id)}">${esc(r.id)} — ${r.replicas} replicas, ${esc(when)}${tag}</option>`;
+  }).join('');
+  if (runs.some(r => r.id === prev)) sel.value = prev;
+  return runs;
+}
+
+$('loadRun').addEventListener('click', loadRun);
+$('rescan').addEventListener('click', () => listRuns().then(r => setStatus(`${r.length} run folders`)).catch(e => setStatus(e.message, true)));
+
+(async () => {
+  const params = new URLSearchParams(location.search);
+  if (params.get('frames')) $('nFrames').value = params.get('frames');
+  let runs = null;
+  try { runs = await listRuns(params.get('run')); } catch (e) { runs = null; }
+  if (runs && runs.length) {  // served by serve.py: pick a folder
+    $('pick').hidden = false;
+    loadRun();
+    return;
+  }
+  try {  // plain static server: the packed data.json next to the page
+    D = await fetchData('data.json', 'trajectories');
     setup();
   } catch (err) {
     $('load').textContent = 'Could not load the trajectory data.';
