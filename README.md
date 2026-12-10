@@ -46,6 +46,8 @@ Two keys of `config.conf` for growth runs with `is_const_conc yes` (defaults kee
 - `free_association no` — two monomers that are both off the tube do not bond (no Morse attraction or bending between them), so free tubulin stays as single dimers and only adds to the microtubule. Best with `on_tube graph`, which also makes the chemostat count free tubulin from the contact graph.
 - `insert_region box` — the chemostat puts each new dimer at a random place inside the box, at least 8 nm from every particle. The default, `top`, inserts just above the box top; at the paper viscosity a dimer diffuses only ~15 nm in 200 us, so dimers inserted there need ~100 ms to reach a seed at the bottom of a 400 nm box.
 
+`examples/assembly_paper` is the paper growth set (D_long 16.5, D_lat 8.5, theta0 0.1, no hydrolysis, 30 uM) with both options, growing from a 3-dimer-layer seed (`initial/*_seed3_res300.pdb`: 78 seed monomers + 300 reservoir dimers).
+
 ## Paper parameter set (MT shortening)
 
 `examples/disassembly_paper/` runs disassembly with the shortening force field of the CSBJ 2022
