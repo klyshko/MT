@@ -52,6 +52,9 @@ idx = np.unique(np.linspace(0, nf - 1, min(nf, max_frames)).round().astype(int))
 
 cfg = open(f"{run}/config.conf").read()
 dt = float(re.search(r"^dt\s+([\d.eE+-]+)", cfg, re.M).group(1))
+_argv_dt = re.search(r"^Enforced via argv: dt\s*=\s*([\d.eE+-]+)", open(f"{run}/run.log").read(), re.M)
+if _argv_dt:  # dt=... on the command line overrides config.conf
+    dt = float(_argv_dt.group(1))
 log = open(f"{run}/run.log").read() if __import__("os").path.exists(f"{run}/run.log") else ""
 dev = re.search(r"Metal device: (.*)", log)
 fin = re.search(r"Finished (\d+) steps in ([\d.]+) s \(([\d.]+) steps/s\)", log)

@@ -37,7 +37,52 @@ Config files: `config.conf` (run control, files), `forcefield.conf` (potentials)
 `backend` (`metal` | `cpu`), `LJ_regularization` (was the `REGULARIZATION` compile option),
 `max_walltime` (seconds; stop cleanly at the next stride) and `state_file` (e.g.
 `dcd/state_<run>.txt`: one line per frame with a 0 = GDP / 1 = GTP / 2 = reservoir code per
-particle).
+particle), and the lattice-graph keys below.
+
+## Paper parameter set (MT shortening)
+
+`examples/disassembly_paper/` runs disassembly with the shortening force field of the CSBJ 2022
+paper (Table 1: D_long 12.0, D_lat 6.7 kcal/mol, a_lat 4.0 nm^-1, B_theta 1.7e3 pN nm/rad^2 =
+244.7 kcal/mol/rad^2, K 2.1e3 pN/nm = 302.2 kcal/mol/nm^2, theta0 0.1/0.2 rad for GTP/GDP,
+LJ eps 0.5 kcal/mol and sigma 3.5 nm) on a 39-dimer tube whose top 4 dimers start flared
+(`initial/xyz_78_flare4.pdb`, made with `scripts/make_flared.py`). Two deviations from the paper:
+B_psi = B_phi = 40000 kcal/mol/rad^2 instead of 80600, because 80600 is unstable at dt = 200 ps
+(see the comment in its forcefield.conf), and `on_tube graph`, so curled protofilaments keep GDP.
+
+## Microtubule length from the contact graph
+
+At every output frame the simulation builds the contact graph of each trajectory: every monomer
+has four binding sites (bottom, top, two lateral), and a site is bound to the partner whose Morse
+bond energy is below `-contact_energy_fraction * D` (default 0.5: longitudinal site distance
+< 0.41 nm, lateral < 0.25 nm, about 9 and 6 thermal standard deviations of an intact bond). The
+intra-dimer spring always counts as bound. Candidates come from the bond lists the simulation
+already keeps, so this costs O(N) per frame. From the graph (`src/sim/lattice_graph.cpp`):
+
+| quantity          | definition                                                                  |
+|-------------------|-----------------------------------------------------------------------------|
+| PF length         | monomers reached from each protofilament's lowest alpha along top-site bonds |
+| attached length   | up to the PF's highest monomer that still has a lateral bond to another PF   |
+| wall length       | consecutive monomers from the seed with all lateral sites bound (sites that are empty in a perfect lattice, i.e. the seam's 3-monomer stagger at the ends, are not required) |
+| closed tube       | smallest wall length = complete lateral rings (one broken bond ends it)     |
+| lattice/fragments | connected components: the one(s) holding the seeds vs. detached oligomers   |
+
+PF length minus attached length is the curled or peeled part at the tip. The closed-tube length
+is strict and reacts to single transient lateral breaks; attached length is the robust tube
+length. Unlike the old geometric criterion (`mt_len.dat`: monomers within a radius and tilt
+window, kept because hydrolysis and the barrier terms use it), these lengths follow actual bonds.
+
+Config keys (config.conf): `lattice_file` (default `lattice_<run>.dat`; `none` to switch off):
+one line per frame with the summary columns and the per-PF lengths in monomers (1 monomer = 4 nm);
+`graph_file` (default off, e.g. `dcd/graph_<run>.bin`): the full graph per frame (int32 partner
+per site, about 8 KB per frame for 520 monomers); `contact_energy_fraction` (default 0.5).
+`tools/lattice/read_graph.py` reads both files (`read_graph`, `read_lattice`, edge lists).
+
+`on_tube` (default `geometry`) decides which dimers count as part of the tube for hydrolysis
+(GTP -> GDP only on the tube) and nucleotide exchange (GDP -> GTP after two output frames off the
+tube). `geometry` is the original radius/tilt window, which also exchanges GDP in curled
+protofilaments that are still bonded (tilt > 1 rad). `graph` uses the contact graph: a dimer is
+on the tube while it is connected to a protofilament seed, so curled protofilaments stay GDP and
+only detached dimers and oligomers exchange. `mt_len.dat` keeps the geometric count either way.
 
 ## Code layout
 
@@ -49,12 +94,13 @@ src/
   backend/metal/               Metal kernels (.metal) and host code (.mm)
   core/                        parameters (config parsing) and topology construction
   sim/                         time loop; host-side analysis between output frames
-                               (tube length, free-tubulin reservoir)
+                               (tube length, free-tubulin reservoir, lattice contact graph)
   io/                          PDB / DCD / XYZ readers and writers, trajectory output
   util/                        config reader, error handling, timer, ran2
 examples/                      ready-to-run disassembly and assembly setups
 initial/, scripts/structs/     starting structures; scripts/ has generators and analysis
 tests/compare_backends.sh      CPU vs Metal trajectory comparison
+tools/viewer/, tools/lattice/  web trajectory viewer; lattice-graph file readers
 ```
 
 The Metal shaders are compiled at start-up from source embedded in the binary

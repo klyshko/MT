@@ -32,6 +32,10 @@ public:
         v.onTubule = top_.onTubuleCur.data();
         v.onTubulePrev = top_.onTubulePrev.data();
         v.energies = energies_.data();
+        v.longCount = top_.longCount.data();
+        v.longList = top_.longList.data();
+        v.latCount = top_.latCount.data();
+        v.latList = top_.latList.data();
         return v;
     }
 

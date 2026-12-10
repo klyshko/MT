@@ -27,6 +27,11 @@ struct SharedView {
     int* onTubule = nullptr;          // tube membership used by the barrier term, Ntot * Ntr
     int* onTubulePrev = nullptr;      // tube membership at the previous stride, Ntot * Ntr
     EnergyTerms* energies = nullptr;  // filled by computeEnergies(), Ntot * Ntr
+    // Bond lists (layout as Topology::longList / latList), rebuilt every LJPairsUpdateFreq steps.
+    const int* longCount = nullptr;
+    const int* longList = nullptr;
+    const int* latCount = nullptr;
+    const int* latList = nullptr;
 };
 
 class Backend {

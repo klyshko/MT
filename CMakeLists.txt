@@ -24,6 +24,7 @@ set(MADDY_SOURCES
   src/io/trajectory.cpp
   src/sim/simulation.cpp
   src/sim/observables.cpp
+  src/sim/lattice_graph.cpp
   src/backend/backend.cpp
   src/backend/cpu/cpu_backend.cpp
   src/util/configreader.cpp

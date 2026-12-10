@@ -97,6 +97,10 @@ public:
         v.onTubule = static_cast<int*>(buf_[MD_BUF_ON_TUBULE].contents);
         v.onTubulePrev = static_cast<int*>(buf_[MD_BUF_ON_TUBULE_PREV].contents);
         v.energies = static_cast<EnergyTerms*>(buf_[MD_BUF_ENERGIES].contents);
+        v.longCount = static_cast<const int*>(buf_[MD_BUF_LONG_COUNT].contents);
+        v.longList = static_cast<const int*>(buf_[MD_BUF_LONG].contents);
+        v.latCount = static_cast<const int*>(buf_[MD_BUF_LAT_COUNT].contents);
+        v.latList = static_cast<const int*>(buf_[MD_BUF_LAT].contents);
         return v;
     }
 

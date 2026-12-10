@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "sim/lattice_graph.h"
 #include "sim/observables.h"
 #include "util/error.h"
 #include "util/timer.h"
@@ -52,6 +53,7 @@ void runSimulation(Parameters& par, Topology& top, std::vector<Coord>& r, Backen
 
     Timer timer;
     std::vector<int> tubeCount(par.Ntr, 0);
+    LatticeGraph lattice(par, top);
     const int NT = par.Ntot * par.Ntr;
 
     // Every iteration handles one output frame at `step` (a multiple of stride), then advances to
@@ -62,7 +64,8 @@ void runSimulation(Parameters& par, Topology& top, std::vector<Coord>& r, Backen
         if (par.outEnergy) backend.computeEnergies();
         backend.synchronize();
 
-        if (par.tubeLength) std::copy(view.onTubule, view.onTubule + NT, view.onTubulePrev);
+        if (par.tubeLength || par.onTubeGraph)
+            std::copy(view.onTubule, view.onTubule + NT, view.onTubulePrev);
         if (par.tubeLength && step != 0) {
             tubeCount = measureTubeLength(par, view, step);
             if (par.constConc) maintainConcentration(par, top, view, tubeCount);
@@ -71,6 +74,7 @@ void runSimulation(Parameters& par, Topology& top, std::vector<Coord>& r, Backen
         printf("Saving coordinates at step %lld\n", step);
         timer.report(step, par.steps);
         if (par.hydrolysis) printGdpCount(par, view);
+        lattice.analyse(view, step);
         out.writeFrame(view.r);
         out.writeState(view.gtp, view.extra, step);
         if (par.hydrolysis && step % (par.stride * 10) == 0)
@@ -78,6 +82,7 @@ void runSimulation(Parameters& par, Topology& top, std::vector<Coord>& r, Backen
         if (par.outForce) printForces(par, view);
         if (par.outEnergy) printEnergies(par, view);
         if (par.tubeLength && step == 0) tubeCount = measureTubeLength(par, view, step);
+        if (par.onTubeGraph) lattice.markOnTube(view);  // after the geometric measurement
         fflush(stdout);
 
         if (par.maxWalltime > 0 && timer.elapsedSeconds() > par.maxWalltime) {

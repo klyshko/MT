@@ -34,6 +34,13 @@ struct Parameters {
     std::string coordFileXyz, coordFileAng, forcefieldFile, conditionsFile, restartKey;
     std::vector<std::string> dcdXyz, dcdAng, restartXyz, restartAng;  // one per trajectory
     std::vector<std::string> stateFile;  // per-frame nucleotide/reservoir state (optional)
+    std::vector<std::string> latticeFile;  // per-frame lattice-graph lengths ("" = off)
+    std::vector<std::string> graphFile;    // per-frame binary contact graph ("" = off)
+    float contactEnergyFraction = 0.5f;    // site bound if U < -fraction * D
+    // on_tube: which monomers count as part of the tube for hydrolysis (GTP -> GDP) and exchange
+    // (GDP -> GTP): "geometry" = radius/tilt window (original), "graph" = connected to a
+    // protofilament seed in the contact graph.
+    bool onTubeGraph = false;
 
     // --- force field (forcefield file) ---
     float A_long = 0, A_lat = 0, D_long = 0, D_lat = 0, seamCoeff = 1;

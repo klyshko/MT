@@ -143,6 +143,35 @@ Topology buildTopology(const Parameters& par, const PDB& xyz, const PDB& ang,
 
     buildHarmonic(xyz, top);
 
+    // Protofilament seeds: the alpha monomer with the lowest residue number of each chain
+    // (chain X is the reservoir), in order of chain id.
+    for (char chain = 33; chain < 127; chain++) {
+        if (chain == 'X') continue;
+        int seed = -1;
+        for (int i = 0; i < N; i++)
+            if (xyz.atoms[i].chain == chain && top.monType[i] == 0 &&
+                (seed < 0 || xyz.atoms[i].resid < xyz.atoms[seed].resid))
+                seed = i;
+        if (seed >= 0) top.pfSeeds.push_back(seed);
+    }
+
+    // Lateral sites occupied in the input lattice (same criterion as the static bond lists).
+    {
+        const V3 s1 = md_lateral_site1(), s2 = md_lateral_site2();
+        top.latExpected.assign(2 * static_cast<size_t>(N), 1);
+        for (int i = 0; i < N; i++) {
+            if (top.extra[i]) continue;
+            bool has1 = false, has2 = false;
+            for (int j = 0; j < N && !(has1 && has2); j++) {
+                if (j == i || top.extra[j]) continue;
+                has1 = has1 || md_site_distance(r[i], s1, r[j], s2) < MD_R_MON;
+                has2 = has2 || md_site_distance(r[i], s2, r[j], s1) < MD_R_MON;
+            }
+            top.latExpected[2 * i] = has1;
+            top.latExpected[2 * i + 1] = has2;
+        }
+    }
+
     if (par.isAssembly) {
         // Bond lists are rebuilt on the fly by the pair search.
         top.maxLateral = 16;

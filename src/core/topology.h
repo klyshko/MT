@@ -31,6 +31,10 @@ struct Topology {
     std::vector<int> monType;                    // 0 = alpha, 1 = beta (Ntot)
     std::vector<int> gtp;                        // 1 = GTP, 0 = GDP (Ntot * Ntr)
     std::vector<int> onTubuleCur, onTubulePrev;  // part of the tube at this / previous stride
+    std::vector<int> pfSeeds;  // per input chain (protofilament): its lowest alpha monomer
+    // Ntot * 2: lateral site 1 / 2 of each monomer has a partner in the input lattice (1), or is
+    // a lattice edge (0), e.g. the seam's 3-monomer stagger at both ends. Reservoir: 1.
+    std::vector<md_u8> latExpected;
 };
 
 // Builds the topology and the initial coordinates of all trajectories from the two input PDBs

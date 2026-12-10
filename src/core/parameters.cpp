@@ -27,6 +27,18 @@ bool yesNo(const char* name, int defaultValue, int allowDefault = 1) {
     return getYesNoParameter(name, defaultValue, allowDefault) != 0;
 }
 
+// Per-trajectory output file: the value of `key` (or `def`) with <run> replaced by the
+// trajectory number; "none" or "no" switch the output off ("").
+std::string optionalRunFile(const char* key, const char* def, int run) {
+    char buf[4096];
+    getMaskedParameter(buf, key, def, 1);
+    std::string v = buf;
+    if (v == "none" || v == "no" || v == "NONE") return "";
+    for (size_t at; (at = v.find("<run>")) != std::string::npos;)
+        v.replace(at, 5, std::to_string(run));
+    return v;
+}
+
 }  // namespace
 
 Parameters loadParameters(const char* configFile, int argc, char** argv) {
@@ -88,6 +100,17 @@ Parameters loadParameters(const char* configFile, int argc, char** argv) {
         getMaskedParameterWithReplacement(buf, "state_file", "NONE", std::to_string(traj).c_str(),
                                           "<run>");
         par.stateFile.push_back(strcmp(buf, "NONE") == 0 ? "" : buf);
+        par.latticeFile.push_back(optionalRunFile("lattice_file", "lattice_<run>.dat", traj));
+        par.graphFile.push_back(optionalRunFile("graph_file", "none", traj));
+    }
+    par.contactEnergyFraction = getFloatParameter("contact_energy_fraction", 0.5f);
+    {
+        char buf[64];
+        getParameter(buf, "on_tube", "geometry", 1);
+        const char* mode = strtok(buf, " \t");
+        if (mode && strcmp(mode, "graph") == 0) par.onTubeGraph = true;
+        else if (!mode || strcmp(mode, "geometry") != 0)
+            DIE("on_tube must be geometry or graph, got %s", buf);
     }
 
     // --- force field ---

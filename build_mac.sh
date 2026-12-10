@@ -11,7 +11,7 @@ sh cmake/embed_metal.sh src/physics/maddy_physics.h src/backend/metal/maddy_kern
 CXXFLAGS="-std=c++17 -O2 -Wall -Wno-unused-result -Isrc -Ibuild/generated -DMADDY_WITH_METAL"
 SOURCES="src/main.cpp src/core/parameters.cpp src/core/topology.cpp src/io/dcdio.cpp \
 src/io/pdbio.cpp src/io/xyzio.cpp src/io/trajectory.cpp src/sim/simulation.cpp \
-src/sim/observables.cpp src/backend/backend.cpp src/backend/cpu/cpu_backend.cpp \
+src/sim/observables.cpp src/sim/lattice_graph.cpp src/backend/backend.cpp src/backend/cpu/cpu_backend.cpp \
 src/util/configreader.cpp src/util/error.cpp src/util/timer.cpp"
 
 OBJS=""
