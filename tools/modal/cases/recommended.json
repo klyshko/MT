@@ -1,0 +1,20 @@
+[
+  {
+    "example": "disassembly_paper",
+    "replicas": 188,
+    "steps": 2000000,
+    "stride": 250000
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 188,
+    "steps": 2000000,
+    "stride": 250000
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 188,
+    "steps": 2000000,
+    "stride": 250000
+  }
+]

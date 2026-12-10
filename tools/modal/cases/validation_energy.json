@@ -1,0 +1,11 @@
+[
+  {
+    "example": "disassembly_paper",
+    "replicas": 2,
+    "steps": 300,
+    "stride": 13,
+    "overrides": [
+      "output_energy=yes"
+    ]
+  }
+]

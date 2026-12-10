@@ -1,0 +1,3 @@
+modal==1.7.0
+# cbor2 6.x currently lacks a wheel for some macOS Python builds and needs Rust.
+cbor2>=5.6,<6

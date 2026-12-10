@@ -1,0 +1,317 @@
+{
+  "gpu_requested": "L40S",
+  "nvidia_smi": "Thu Dec 10 16:13:33 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA L40S                    On  |   00000000:38:00.0 Off |                    0 |\n| N/A   50C    P0            314W /  350W |      10MiB /  46068MiB |     21%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n",
+  "mode": "tune",
+  "elapsed_seconds": 36.771571320999996,
+  "results": [
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_CACHE": "2"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 1.292193189,
+      "steps_per_second": 101884.2,
+      "replica_steps_per_second": 815073.6,
+      "kernel": [
+        "CUDA kernel: cache=2 own=1 threads=1024 registers=64 shared=32448 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA L40S (142 SMs, compute 8.9)"
+      ],
+      "gpu_us_per_step": 9.49
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_CACHE": "1"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 1.236449624,
+      "steps_per_second": 103152.2,
+      "replica_steps_per_second": 825217.6,
+      "kernel": [
+        "CUDA kernel: cache=1 own=1 threads=1024 registers=64 shared=16224 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA L40S (142 SMs, compute 8.9)"
+      ],
+      "gpu_us_per_step": 9.38
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 32,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_CACHE": "2"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 1.3215166790000001,
+      "steps_per_second": 95335.7,
+      "replica_steps_per_second": 3050742.4,
+      "kernel": [
+        "CUDA kernel: cache=2 own=1 threads=1024 registers=64 shared=32448 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA L40S (142 SMs, compute 8.9)"
+      ],
+      "gpu_us_per_step": 9.34
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 32,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_CACHE": "1"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 1.3376350210000005,
+      "steps_per_second": 95202.1,
+      "replica_steps_per_second": 3046467.2,
+      "kernel": [
+        "CUDA kernel: cache=1 own=1 threads=1024 registers=64 shared=16224 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA L40S (142 SMs, compute 8.9)"
+      ],
+      "gpu_us_per_step": 9.35
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 64,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_CACHE": "2"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 1.4777713930000003,
+      "steps_per_second": 84689.2,
+      "replica_steps_per_second": 5420108.8,
+      "kernel": [
+        "CUDA kernel: cache=2 own=1 threads=1024 registers=64 shared=32448 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA L40S (142 SMs, compute 8.9)"
+      ],
+      "gpu_us_per_step": 9.45
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 64,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_CACHE": "1"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 1.5181167130000004,
+      "steps_per_second": 83504.0,
+      "replica_steps_per_second": 5344256.0,
+      "kernel": [
+        "CUDA kernel: cache=1 own=1 threads=1024 registers=64 shared=16224 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA L40S (142 SMs, compute 8.9)"
+      ],
+      "gpu_us_per_step": 9.4
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 128,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_CACHE": "2"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 2.0480957239999995,
+      "steps_per_second": 59664.1,
+      "replica_steps_per_second": 7637004.8,
+      "kernel": [
+        "CUDA kernel: cache=2 own=1 threads=1024 registers=64 shared=32448 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA L40S (142 SMs, compute 8.9)"
+      ],
+      "gpu_us_per_step": 12.04
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 128,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_CACHE": "1"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 2.0148969290000007,
+      "steps_per_second": 60116.6,
+      "replica_steps_per_second": 7694924.8,
+      "kernel": [
+        "CUDA kernel: cache=1 own=1 threads=1024 registers=64 shared=16224 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA L40S (142 SMs, compute 8.9)"
+      ],
+      "gpu_us_per_step": 12.07
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 142,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_CACHE": "2"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 2.1577757280000007,
+      "steps_per_second": 55500.2,
+      "replica_steps_per_second": 7881028.399999999,
+      "kernel": [
+        "CUDA kernel: cache=2 own=1 threads=1024 registers=64 shared=32448 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA L40S (142 SMs, compute 8.9)"
+      ],
+      "gpu_us_per_step": 13.01
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 142,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_CACHE": "1"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 2.1784755229999995,
+      "steps_per_second": 55386.0,
+      "replica_steps_per_second": 7864812.0,
+      "kernel": [
+        "CUDA kernel: cache=1 own=1 threads=1024 registers=64 shared=16224 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA L40S (142 SMs, compute 8.9)"
+      ],
+      "gpu_us_per_step": 12.96
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 284,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_CACHE": "2"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 4.013218940000002,
+      "steps_per_second": 27827.0,
+      "replica_steps_per_second": 7902868.0,
+      "kernel": [
+        "CUDA kernel: cache=2 own=1 threads=1024 registers=64 shared=32448 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA L40S (142 SMs, compute 8.9)"
+      ],
+      "gpu_us_per_step": 25.83
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 284,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_CACHE": "1"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 4.028139682999999,
+      "steps_per_second": 27760.0,
+      "replica_steps_per_second": 7883840.0,
+      "kernel": [
+        "CUDA kernel: cache=1 own=1 threads=1024 registers=64 shared=16224 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA L40S (142 SMs, compute 8.9)"
+      ],
+      "gpu_us_per_step": 25.84
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 426,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_CACHE": "2"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 5.9893037100000015,
+      "steps_per_second": 18353.6,
+      "replica_steps_per_second": 7818633.6,
+      "kernel": [
+        "CUDA kernel: cache=2 own=1 threads=1024 registers=64 shared=32448 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA L40S (142 SMs, compute 8.9)"
+      ],
+      "gpu_us_per_step": 39.53
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 426,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_CACHE": "1"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 5.905181280000004,
+      "steps_per_second": 18445.2,
+      "replica_steps_per_second": 7857655.2,
+      "kernel": [
+        "CUDA kernel: cache=1 own=1 threads=1024 registers=64 shared=16224 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA L40S (142 SMs, compute 8.9)"
+      ],
+      "gpu_us_per_step": 39.34
+    }
+  ],
+  "source_snapshot": "maddy-cuda-b1ac5a86eecc35d5"
+}

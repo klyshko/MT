@@ -1,8 +1,9 @@
-// backend.h - compute backend interface (CPU reference or Metal GPU).
+// backend.h - compute backend interface (CPU reference, native CUDA, or Metal GPU).
 //
 // A backend owns all per-particle buffers. On Apple silicon (and trivially on CPU) they live in
 // memory shared by host and device, so the host reads and edits them in place through the
-// SharedView pointers -- no explicit copies. The only rule:
+// SharedView pointers. CUDA keeps separate device buffers and pinned host mirrors;
+// synchronize() downloads observables and the next run() uploads host edits. The only rule:
 //
 //     call synchronize() before the host touches any SharedView pointer.
 //
@@ -57,8 +58,9 @@ public:
 
 std::unique_ptr<Backend> createCpuBackend();
 std::unique_ptr<Backend> createMetalBackend();  // dies if Metal is unavailable
+std::unique_ptr<Backend> createCudaBackend();   // dies if CUDA is unavailable
 
-// Creates the backend named "cpu" or "metal".
+// Creates the backend named "cpu", "cuda", or "metal".
 std::unique_ptr<Backend> createBackend(const std::string& name);
 
 // Seeds 2 * Ntot * Ntr independent Hybrid Taus streams from one integer seed (as the original).

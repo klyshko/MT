@@ -1,0 +1,107 @@
+[
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 300000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_WIDE": "1",
+      "MADDY_CUDA_THREADS": "1024",
+      "MADDY_CUDA_CACHE": "2",
+      "MADDY_CUDA_ZERO_BARRIER": "0"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 300000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_WIDE": "1",
+      "MADDY_CUDA_THREADS": "1024",
+      "MADDY_CUDA_CACHE": "2",
+      "MADDY_CUDA_ZERO_BARRIER": "1"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 300000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_WIDE": "1",
+      "MADDY_CUDA_THREADS": "1024",
+      "MADDY_CUDA_CACHE": "1",
+      "MADDY_CUDA_ZERO_BARRIER": "0"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 300000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_WIDE": "1",
+      "MADDY_CUDA_THREADS": "1024",
+      "MADDY_CUDA_CACHE": "1",
+      "MADDY_CUDA_ZERO_BARRIER": "1"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 300000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_WIDE": "1",
+      "MADDY_CUDA_THREADS": "1024",
+      "MADDY_CUDA_CACHE": "0",
+      "MADDY_CUDA_ZERO_BARRIER": "0"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 300000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_WIDE": "1",
+      "MADDY_CUDA_THREADS": "1024",
+      "MADDY_CUDA_CACHE": "0",
+      "MADDY_CUDA_ZERO_BARRIER": "1"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 300000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_THREADS": "512",
+      "MADDY_CUDA_CACHE": "2",
+      "MADDY_CUDA_ZERO_BARRIER": "1"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 300000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_THREADS": "512",
+      "MADDY_CUDA_CACHE": "1",
+      "MADDY_CUDA_ZERO_BARRIER": "1"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 300000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_THREADS": "512",
+      "MADDY_CUDA_CACHE": "0",
+      "MADDY_CUDA_ZERO_BARRIER": "1"
+    }
+  }
+]

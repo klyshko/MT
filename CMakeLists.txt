@@ -4,6 +4,7 @@ project(MADDY LANGUAGES C CXX)
 # MADDY - Microtubule Assembly and Disassembly DYnamics
 #
 #   macOS (Apple silicon): Metal GPU backend + CPU reference backend
+#   NVIDIA/Linux:           optional native CUDA backend + CPU reference
 #   other platforms:       CPU reference backend only
 
 set(CMAKE_CXX_STANDARD 17)
@@ -13,6 +14,9 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 option(MADDY_WITH_METAL "Build the Metal backend" ${APPLE})
+option(MADDY_WITH_CUDA "Build the native NVIDIA CUDA backend" OFF)
+option(MADDY_CUDA_FAST_MATH "Use CUDA fast math (validate before production)" ON)
+option(MADDY_CUDA_OPTIMIZED_MATH "Use compact Euler gradients and squared LJ distances" ON)
 
 set(MADDY_SOURCES
   src/main.cpp
@@ -47,9 +51,27 @@ if(MADDY_WITH_METAL)
   list(APPEND MADDY_SOURCES src/backend/metal/metal_backend.mm ${METAL_INC})
 endif()
 
+if(MADDY_WITH_CUDA)
+  enable_language(CUDA)
+  set(CMAKE_CUDA_STANDARD 17)
+  set(CMAKE_CUDA_STANDARD_REQUIRED ON)
+  list(APPEND MADDY_SOURCES src/backend/cuda/cuda_backend.cu)
+endif()
+
 add_executable(maddy ${MADDY_SOURCES})
 target_include_directories(maddy PRIVATE src)
-target_compile_options(maddy PRIVATE -Wall -Wno-unused-result)
+target_compile_options(maddy PRIVATE $<$<COMPILE_LANGUAGE:C,CXX,OBJCXX>:-Wall;-Wno-unused-result>)
+
+if(MADDY_WITH_CUDA)
+  target_compile_definitions(maddy PRIVATE MADDY_WITH_CUDA)
+  if(MADDY_CUDA_OPTIMIZED_MATH)
+    target_compile_definitions(maddy PRIVATE MADDY_CUDA_OPTIMIZED_MATH)
+  endif()
+  target_compile_options(maddy PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:--expt-relaxed-constexpr;-lineinfo;-Xptxas=-v>)
+  if(MADDY_CUDA_FAST_MATH)
+    target_compile_options(maddy PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:--use_fast_math>)
+  endif()
+endif()
 
 if(MADDY_WITH_METAL)
   target_compile_definitions(maddy PRIVATE MADDY_WITH_METAL)

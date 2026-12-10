@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-10",
+  "workload": "paper disassembly, 1014 beads, dt=200 ps, stride=250000",
+  "recommendation": {
+    "gpu": "RTX-PRO-6000",
+    "replicas": 188,
+    "alternative_value_gpu": "L40S",
+    "alternative_value_replicas": 142
+  },
+  "gpus": [
+    {
+      "gpu": "L4",
+      "replicas": 58,
+      "runs": 1,
+      "median_steps_per_second": 56940.7,
+      "median_replica_steps_per_second": 3302560.5999999996,
+      "min_replica_steps_per_second": 3302560.5999999996,
+      "max_replica_steps_per_second": 3302560.5999999996,
+      "gpu_hourly_usd": 0.74,
+      "requested_resources_hourly_usd": 0.866568,
+      "estimated_usd_per_billion_replica_steps": 0.0728868785430715,
+      "source_report": "raw/20261210_112347_914018_L4_tune.json",
+      "cuda_architectures": "89;90 (Hopper PTX fallback on Blackwell)"
+    },
+    {
+      "gpu": "L40S",
+      "replicas": 142,
+      "runs": 3,
+      "median_steps_per_second": 73507.9,
+      "median_replica_steps_per_second": 10438121.799999999,
+      "min_replica_steps_per_second": 10349158.799999999,
+      "max_replica_steps_per_second": 10519487.799999999,
+      "gpu_hourly_usd": 1.99,
+      "requested_resources_hourly_usd": 2.116568,
+      "estimated_usd_per_billion_replica_steps": 0.056325799489670224,
+      "source_report": "raw/20261210_111920_315957_L40S_tune.json",
+      "cuda_architectures": "89;90 (Hopper PTX fallback on Blackwell)"
+    },
+    {
+      "gpu": "H100",
+      "replicas": 132,
+      "runs": 1,
+      "median_steps_per_second": 86755.5,
+      "median_replica_steps_per_second": 11451726.0,
+      "min_replica_steps_per_second": 11451726.0,
+      "max_replica_steps_per_second": 11451726.0,
+      "gpu_hourly_usd": 4.29,
+      "requested_resources_hourly_usd": 4.416568,
+      "estimated_usd_per_billion_replica_steps": 0.10713009064698582,
+      "source_report": "raw/20261210_112325_301725_H100_tune.json",
+      "cuda_architectures": "89;90 (Hopper PTX fallback on Blackwell)"
+    },
+    {
+      "gpu": "B200",
+      "replicas": 148,
+      "runs": 1,
+      "median_steps_per_second": 84632.0,
+      "median_replica_steps_per_second": 12525536.0,
+      "min_replica_steps_per_second": 12525536.0,
+      "max_replica_steps_per_second": 12525536.0,
+      "gpu_hourly_usd": 7.49,
+      "requested_resources_hourly_usd": 7.616568,
+      "estimated_usd_per_billion_replica_steps": 0.16891199972067727,
+      "source_report": "raw/20261210_112328_635787_B200_tune.json",
+      "cuda_architectures": "89;90 (Hopper PTX fallback on Blackwell)"
+    },
+    {
+      "gpu": "RTX-PRO-6000",
+      "replicas": 188,
+      "runs": 3,
+      "median_steps_per_second": 82171.7,
+      "median_replica_steps_per_second": 15448279.6,
+      "min_replica_steps_per_second": 15390432.0,
+      "max_replica_steps_per_second": 15516580.0,
+      "gpu_hourly_usd": 3.39,
+      "requested_resources_hourly_usd": 3.516568,
+      "estimated_usd_per_billion_replica_steps": 0.06323192418425962,
+      "source_report": "raw/20261210_114325_905549_RTX-PRO-6000_tune.json",
+      "cuda_architectures": "90-virtual"
+    }
+  ],
+  "validation": {
+    "cases": 18,
+    "max_position_error_nm": 0.00018310546875,
+    "max_angle_error_rad": 2.4437904357910156e-05,
+    "nucleotide_states_exact": true,
+    "energy_comparison_passed": true,
+    "source_report": "raw/20261210_114208_956022_RTX-PRO-6000_validate.json"
+  },
+  "sanitizers": [
+    {
+      "mode": "fused",
+      "tool": "memcheck",
+      "summary": [
+        "========= ERROR SUMMARY: 0 errors"
+      ]
+    },
+    {
+      "mode": "fused",
+      "tool": "racecheck",
+      "summary": [
+        "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+      ]
+    },
+    {
+      "mode": "fused",
+      "tool": "synccheck",
+      "summary": [
+        "========= ERROR SUMMARY: 0 errors"
+      ]
+    },
+    {
+      "mode": "graph",
+      "tool": "memcheck",
+      "summary": [
+        "========= ERROR SUMMARY: 0 errors"
+      ]
+    },
+    {
+      "mode": "graph",
+      "tool": "racecheck",
+      "summary": [
+        "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+      ]
+    },
+    {
+      "mode": "graph",
+      "tool": "synccheck",
+      "summary": [
+        "========= ERROR SUMMARY: 0 errors"
+      ]
+    }
+  ],
+  "source_sha256": {
+    "CMakeLists.txt": "fbc0ed1ca9c7f7380ca3d53b67452d7508979f5fa3b4db69f59a8cd79e5bcd5e",
+    "src/backend/cuda/cuda_backend.cu": "f0ff1bfd9b52b70e63aa1327bb600db85beb620de1e782076d6071df6768dfd0",
+    "src/backend/cuda/run_steps.cuh": "92797126759f5c99c2bccf19a4a5c14942769a04b1aa1c89278cf528bf2ebd3b",
+    "src/physics/maddy_physics.h": "2e538d5034d53c7f390393e3fe3123a9043d5fc2511bab591beb7ed999e9979b"
+  },
+  "notes": [
+    "Best tested for this workload, not a universal optimality claim.",
+    "RTX final preset uses compute_90 PTX compiled by the driver for Blackwell; native sm_120 was slower.",
+    "Timing excludes process/container startup; outputs use fresh local container storage.",
+    "Cost estimates include 2 CPU cores and 4 GiB requested RAM, excluding build/storage/egress."
+  ]
+}

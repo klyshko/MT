@@ -9,18 +9,21 @@
 set -e
 STEPS=${1:-300}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-BIN=$ROOT/build/maddy
+BIN=${MADDY_BIN:-$ROOT/build/maddy}
+GPU_BACKEND=${GPU_BACKEND:-metal}
+PYTHON=${PYTHON:-python3}
 for ex in disassembly assembly; do
-    for be in ${BACKENDS:-cpu metal}; do
+    for be in ${BACKENDS:-cpu $GPU_BACKEND}; do
         out=$ROOT/build/test_$ex/$be
+        rel=../../build/test_$ex/$be
         rm -rf "$out" && mkdir -p "$out"
         (cd "$ROOT/examples/$ex" && "$BIN" config.conf backend=$be steps=$STEPS stride=10 runnum=1 \
-            dcd_xyz=$out/traj_\<run\>.dcd dcd_ang=$out/traj_\<run\>.dcd_ang > "$out/log.txt" 2>&1) \
+            dcd_xyz=$rel/traj_\<run\>.dcd dcd_ang=$rel/traj_\<run\>.dcd_ang lattice_file=none > "$out/log.txt" 2>&1) \
             || { echo "$ex/$be FAILED, see $out/log.txt"; tail -20 "$out/log.txt"; exit 1; }
         grep "Finished" "$out/log.txt" | sed "s/^/$ex\/$be: /"
     done
     echo "== $ex: positions =="
-    python3 "$ROOT/tests/compare_dcd.py" "$ROOT/build/test_$ex/cpu/traj_0.dcd" "$ROOT/build/test_$ex/metal/traj_0.dcd" --every 5 | tail -3
+    "$PYTHON" "$ROOT/tests/compare_dcd.py" "$ROOT/build/test_$ex/cpu/traj_0.dcd" "$ROOT/build/test_$ex/$GPU_BACKEND/traj_0.dcd" --every 5 --atol 0.002
     echo "== $ex: angles =="
-    python3 "$ROOT/tests/compare_dcd.py" "$ROOT/build/test_$ex/cpu/traj_0.dcd_ang" "$ROOT/build/test_$ex/metal/traj_0.dcd_ang" --every 5 | tail -1
+    "$PYTHON" "$ROOT/tests/compare_dcd.py" "$ROOT/build/test_$ex/cpu/traj_0.dcd_ang" "$ROOT/build/test_$ex/$GPU_BACKEND/traj_0.dcd_ang" --every 5 --atol 0.0002
 done

@@ -1,0 +1,128 @@
+[
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "2"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "1"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 32,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "2"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 32,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "1"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 64,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "2"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 64,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "1"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 128,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "2"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 128,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "1"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 142,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "2"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 142,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "1"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 284,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "2"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 284,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "1"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 426,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "2"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 426,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "1"
+    }
+  }
+]

@@ -1,0 +1,299 @@
+{
+  "gpu_requested": "L40S",
+  "nvidia_smi": "Thu Dec 10 15:58:56 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA L40S                    On  |   00000000:A2:00.0 Off |                    0 |\n| N/A   38C    P0             90W /  350W |      10MiB /  46068MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n",
+  "mode": "tune",
+  "elapsed_seconds": 39.351061309,
+  "results": [
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_MODE": "fused",
+          "MADDY_CUDA_THREADS": "1024",
+          "MADDY_CUDA_CACHE": "2"
+        }
+      },
+      "error": "Simulation failed:  via argv: coordinates_ang\t=/opt/mt/initial/ang_78_flare4.pdb\nSetting parameter 'coordinates_ang' to value '/opt/mt/initial/ang_78_flare4.pdb'\nParameter 'coordinates_ang' not found!\nCreating fictional parameter 'coordinates_ang' with value '/opt/mt/initial/ang_78_flare4.pdb'\n'A_long' = '3.0'\n'A_lat' = '4.0'\n'D_long' = '12.0'\n'D_lat' = '6.7'\n'seam_coeff' = '1'\n'barrier' = 'yes'\n'a_barr_long' = '0 '\n'r_barr_long' = '0.4'\n'w_barr_long' = '0.10'\n'a_barr_lat' = '0 '\n'r_barr_lat' = '0.4'\n'w_barr_lat' = '0.15'\n'C' = '  302.2          '\n'B_fi' = ' 40000'\n'B_psi' = '40000        '\n'B_theta' = '244.7      '\n'fi0' = '   0'\n'psi0' = '  0'\n'theta0_gdp' = '\t\t0.2'\n'theta0_gtp' = '\t0.1'\n'LJ_on' = 'yes'\n'LJScale' = '0.5'\n'LJSigma' = '3.5'\nUsing default value for parameter LJ_regularization: 'LJ_regularization' = 'NO'\n'repulsive_walls' = ' \tno'\n'rep_leftborder' = ' \t0.0'\n'rep_h' = '\t\t\t\t160'\n'rep_r' = '\t\t\t80.0'\n'rep_eps' = '    \t\t0.005'\nParsing '/opt/mt/examples/disassembly_paper/conditions.conf' parameters file...\nTemp\t\t\t    300\nviscosity\t\t\t2.85e4\nis_const_conc\t\tno\nconc\t\t\t30\nhydrolysis\t\t\tyes\nkhydro\t\t\t1000000\nfreeze_temp\t\t1.0\nalpha\t\t\t5.0\ngammaR\t\t\t\t8.6e+05\ngammaTheta\t\t\t4.6e+06\nEnforced via argv: forcefield\t=/opt/mt/examples/disassembly_paper/forcefield.conf\nSetting parameter 'forcefield' to value '/opt/mt/examples/disassembly_paper/forcefield.conf'\nParameter 'forcefield' not found!\nCreating fictional parameter 'forcefield' with value '/opt/mt/examples/disassembly_paper/forcefield.conf'\nEnforced via argv: conditions\t=/opt/mt/examples/disassembly_paper/conditions.conf\nSetting parameter 'conditions' to value '/opt/mt/examples/disassembly_paper/conditions.conf'\nParameter 'conditions' not found!\nCreating fictional parameter 'conditions' with value '/opt/mt/examples/disassembly_paper/conditions.conf'\nEnforced via argv: backend\t=cuda\nSetting parameter 'backend' to value 'cuda'\nParameter 'backend' not found!\nCreating fictional parameter 'backend' with value 'cuda'\nEnforced via argv: runnum\t=8\nSetting parameter 'runnum' to value '8'\nParameter 'runnum' not found!\nCreating fictional parameter 'runnum' with value '8'\nEnforced via argv: steps\t=100000\nSetting parameter 'steps' to value '100000'\nParameter 'steps' not found!\nCreating fictional parameter 'steps' with value '100000'\nEnforced via argv: stride\t=10000\nSetting parameter 'stride' to value '10000'\nParameter 'stride' not found!\nCreating fictional parameter 'stride' with value '10000'\nEnforced via argv: dcd_xyz\t=traj_<run>.dcd\nSetting parameter 'dcd_xyz' to value 'traj_<run>.dcd'\nParameter 'dcd_xyz' not found!\nCreating fictional parameter 'dcd_xyz' with value 'traj_<run>.dcd'\nEnforced via argv: dcd_ang\t=traj_<run>.dcd_ang\nSetting parameter 'dcd_ang' to value 'traj_<run>.dcd_ang'\nParameter 'dcd_ang' not found!\nCreating fictional parameter 'dcd_ang' with value 'traj_<run>.dcd_ang'\nEnforced via argv: state_file\t=state_<run>.txt\nSetting parameter 'state_file' to value 'state_<run>.txt'\nParameter 'state_file' not found!\nCreating fictional parameter 'state_file' with value 'state_<run>.txt'\nEnforced via argv: output_energy\t=no\nSetting parameter 'output_energy' to value 'no'\nParameter 'output_energy' not found!\nCreating fictional parameter 'output_energy' with value 'no'\nEnforced via argv: coordinates_xyz\t=/opt/mt/initial/xyz_78_flare4.pdb\nSetting parameter 'coordinates_xyz' to value '/opt/mt/initial/xyz_78_flare4.pdb'\nParameter 'coordinates_xyz' not found!\nCreating fictional parameter 'coordinates_xyz' with value '/opt/mt/initial/xyz_78_flare4.pdb'\nEnforced via argv: coordinates_ang\t=/opt/mt/initial/ang_78_flare4.pdb\nSetting parameter 'coordinates_ang' to value '/opt/mt/initial/ang_78_flare4.pdb'\nParameter 'coordinates_ang' not found!\nCreating fictional parameter 'coordinates_ang' with value '/opt/mt/initial/ang_78_flare4.pdb'\n'is_const_conc' = '\tno'\n'hydrolysis' = '\t\tyes'\n'khydro' = '\t\t1000000'\n'Temp' = '\t\t    300'\n'viscosity' = '\t\t2.85e4'\n'alpha' = '\t\t5.0'\n'freeze_temp' = '\t1.0'\nReading /opt/mt/initial/xyz_78_flare4.pdb.\nFound 1014 atoms.\nDone reading '/opt/mt/initial/xyz_78_flare4.pdb'.\nReading /opt/mt/initial/ang_78_flare4.pdb.\nFound 1014 atoms.\nDone reading '/opt/mt/initial/ang_78_flare4.pdb'.\nBuilding topology....\nTopology: 1014 particles x 8 trajectories, 0 reservoir particles.\nCUDA device: NVIDIA L40S (142 SMs, compute 8.9)\n=====================================\nFatal error!\n/opt/mt/src/backend/cuda/cuda_backend.cu:242 [chooseKernel]: CUDA: no kernel fits 1014 particles (check MADDY_CUDA_THREADS/CACHE)\nStack trace (9 frames):\n/opt/mt-build/maddy(+0x27325) [0x55f642584325]\n/opt/mt-build/maddy(+0x274c7) [0x55f6425844c7]\n/opt/mt-build/maddy(+0x2a093) [0x55f642587093]\n/opt/mt-build/maddy(+0x2dd78) [0x55f64258ad78]\n/opt/mt-build/maddy(+0x170dd) [0x55f6425740dd]\n/opt/mt-build/maddy(+0xb5b0) [0x55f6425685b0]\n/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca) [0x2aac007531ca]\n/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b) [0x2aac0075328b]\n/opt/mt-build/maddy(+0xbbe5) [0x55f642568be5]\n"
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_MODE": "fused",
+          "MADDY_CUDA_THREADS": "512",
+          "MADDY_CUDA_CACHE": "2"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 1.9553035269999999,
+      "steps_per_second": 66828.2,
+      "replica_steps_per_second": 534625.6,
+      "kernel": [
+        "CUDA kernel: cache=2 own=2 threads=512 registers=64 shared=32448 bytes"
+      ],
+      "gpu_us_per_step": 14.61
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_MODE": "fused",
+          "MADDY_CUDA_THREADS": "256",
+          "MADDY_CUDA_CACHE": "2"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 2.640399680999998,
+      "steps_per_second": 43746.2,
+      "replica_steps_per_second": 349969.6,
+      "kernel": [
+        "CUDA kernel: cache=2 own=4 threads=256 registers=71 shared=32448 bytes"
+      ],
+      "gpu_us_per_step": 22.53
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_MODE": "fused",
+          "MADDY_CUDA_THREADS": "128",
+          "MADDY_CUDA_CACHE": "2"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 4.2816852270000005,
+      "steps_per_second": 25260.7,
+      "replica_steps_per_second": 202085.6,
+      "kernel": [
+        "CUDA kernel: cache=2 own=8 threads=128 registers=80 shared=32448 bytes"
+      ],
+      "gpu_us_per_step": 39.24
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_MODE": "fused",
+          "MADDY_CUDA_THREADS": "1024",
+          "MADDY_CUDA_CACHE": "1"
+        }
+      },
+      "error": "Simulation failed:  via argv: coordinates_ang\t=/opt/mt/initial/ang_78_flare4.pdb\nSetting parameter 'coordinates_ang' to value '/opt/mt/initial/ang_78_flare4.pdb'\nParameter 'coordinates_ang' not found!\nCreating fictional parameter 'coordinates_ang' with value '/opt/mt/initial/ang_78_flare4.pdb'\n'A_long' = '3.0'\n'A_lat' = '4.0'\n'D_long' = '12.0'\n'D_lat' = '6.7'\n'seam_coeff' = '1'\n'barrier' = 'yes'\n'a_barr_long' = '0 '\n'r_barr_long' = '0.4'\n'w_barr_long' = '0.10'\n'a_barr_lat' = '0 '\n'r_barr_lat' = '0.4'\n'w_barr_lat' = '0.15'\n'C' = '  302.2          '\n'B_fi' = ' 40000'\n'B_psi' = '40000        '\n'B_theta' = '244.7      '\n'fi0' = '   0'\n'psi0' = '  0'\n'theta0_gdp' = '\t\t0.2'\n'theta0_gtp' = '\t0.1'\n'LJ_on' = 'yes'\n'LJScale' = '0.5'\n'LJSigma' = '3.5'\nUsing default value for parameter LJ_regularization: 'LJ_regularization' = 'NO'\n'repulsive_walls' = ' \tno'\n'rep_leftborder' = ' \t0.0'\n'rep_h' = '\t\t\t\t160'\n'rep_r' = '\t\t\t80.0'\n'rep_eps' = '    \t\t0.005'\nParsing '/opt/mt/examples/disassembly_paper/conditions.conf' parameters file...\nTemp\t\t\t    300\nviscosity\t\t\t2.85e4\nis_const_conc\t\tno\nconc\t\t\t30\nhydrolysis\t\t\tyes\nkhydro\t\t\t1000000\nfreeze_temp\t\t1.0\nalpha\t\t\t5.0\ngammaR\t\t\t\t8.6e+05\ngammaTheta\t\t\t4.6e+06\nEnforced via argv: forcefield\t=/opt/mt/examples/disassembly_paper/forcefield.conf\nSetting parameter 'forcefield' to value '/opt/mt/examples/disassembly_paper/forcefield.conf'\nParameter 'forcefield' not found!\nCreating fictional parameter 'forcefield' with value '/opt/mt/examples/disassembly_paper/forcefield.conf'\nEnforced via argv: conditions\t=/opt/mt/examples/disassembly_paper/conditions.conf\nSetting parameter 'conditions' to value '/opt/mt/examples/disassembly_paper/conditions.conf'\nParameter 'conditions' not found!\nCreating fictional parameter 'conditions' with value '/opt/mt/examples/disassembly_paper/conditions.conf'\nEnforced via argv: backend\t=cuda\nSetting parameter 'backend' to value 'cuda'\nParameter 'backend' not found!\nCreating fictional parameter 'backend' with value 'cuda'\nEnforced via argv: runnum\t=8\nSetting parameter 'runnum' to value '8'\nParameter 'runnum' not found!\nCreating fictional parameter 'runnum' with value '8'\nEnforced via argv: steps\t=100000\nSetting parameter 'steps' to value '100000'\nParameter 'steps' not found!\nCreating fictional parameter 'steps' with value '100000'\nEnforced via argv: stride\t=10000\nSetting parameter 'stride' to value '10000'\nParameter 'stride' not found!\nCreating fictional parameter 'stride' with value '10000'\nEnforced via argv: dcd_xyz\t=traj_<run>.dcd\nSetting parameter 'dcd_xyz' to value 'traj_<run>.dcd'\nParameter 'dcd_xyz' not found!\nCreating fictional parameter 'dcd_xyz' with value 'traj_<run>.dcd'\nEnforced via argv: dcd_ang\t=traj_<run>.dcd_ang\nSetting parameter 'dcd_ang' to value 'traj_<run>.dcd_ang'\nParameter 'dcd_ang' not found!\nCreating fictional parameter 'dcd_ang' with value 'traj_<run>.dcd_ang'\nEnforced via argv: state_file\t=state_<run>.txt\nSetting parameter 'state_file' to value 'state_<run>.txt'\nParameter 'state_file' not found!\nCreating fictional parameter 'state_file' with value 'state_<run>.txt'\nEnforced via argv: output_energy\t=no\nSetting parameter 'output_energy' to value 'no'\nParameter 'output_energy' not found!\nCreating fictional parameter 'output_energy' with value 'no'\nEnforced via argv: coordinates_xyz\t=/opt/mt/initial/xyz_78_flare4.pdb\nSetting parameter 'coordinates_xyz' to value '/opt/mt/initial/xyz_78_flare4.pdb'\nParameter 'coordinates_xyz' not found!\nCreating fictional parameter 'coordinates_xyz' with value '/opt/mt/initial/xyz_78_flare4.pdb'\nEnforced via argv: coordinates_ang\t=/opt/mt/initial/ang_78_flare4.pdb\nSetting parameter 'coordinates_ang' to value '/opt/mt/initial/ang_78_flare4.pdb'\nParameter 'coordinates_ang' not found!\nCreating fictional parameter 'coordinates_ang' with value '/opt/mt/initial/ang_78_flare4.pdb'\n'is_const_conc' = '\tno'\n'hydrolysis' = '\t\tyes'\n'khydro' = '\t\t1000000'\n'Temp' = '\t\t    300'\n'viscosity' = '\t\t2.85e4'\n'alpha' = '\t\t5.0'\n'freeze_temp' = '\t1.0'\nReading /opt/mt/initial/xyz_78_flare4.pdb.\nFound 1014 atoms.\nDone reading '/opt/mt/initial/xyz_78_flare4.pdb'.\nReading /opt/mt/initial/ang_78_flare4.pdb.\nFound 1014 atoms.\nDone reading '/opt/mt/initial/ang_78_flare4.pdb'.\nBuilding topology....\nTopology: 1014 particles x 8 trajectories, 0 reservoir particles.\nCUDA device: NVIDIA L40S (142 SMs, compute 8.9)\n=====================================\nFatal error!\n/opt/mt/src/backend/cuda/cuda_backend.cu:242 [chooseKernel]: CUDA: no kernel fits 1014 particles (check MADDY_CUDA_THREADS/CACHE)\nStack trace (9 frames):\n/opt/mt-build/maddy(+0x27325) [0x55bafd918325]\n/opt/mt-build/maddy(+0x274c7) [0x55bafd9184c7]\n/opt/mt-build/maddy(+0x2a093) [0x55bafd91b093]\n/opt/mt-build/maddy(+0x2dd78) [0x55bafd91ed78]\n/opt/mt-build/maddy(+0x170dd) [0x55bafd9080dd]\n/opt/mt-build/maddy(+0xb5b0) [0x55bafd8fc5b0]\n/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca) [0x2b45d52df1ca]\n/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b) [0x2b45d52df28b]\n/opt/mt-build/maddy(+0xbbe5) [0x55bafd8fcbe5]\n"
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_MODE": "fused",
+          "MADDY_CUDA_THREADS": "512",
+          "MADDY_CUDA_CACHE": "1"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 1.6606530729999989,
+      "steps_per_second": 77694.4,
+      "replica_steps_per_second": 621555.2,
+      "kernel": [
+        "CUDA kernel: cache=1 own=2 threads=512 registers=112 shared=16224 bytes"
+      ],
+      "gpu_us_per_step": 12.52
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_MODE": "fused",
+          "MADDY_CUDA_THREADS": "256",
+          "MADDY_CUDA_CACHE": "1"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 2.4029906730000015,
+      "steps_per_second": 48749.3,
+      "replica_steps_per_second": 389994.4,
+      "kernel": [
+        "CUDA kernel: cache=1 own=4 threads=256 registers=138 shared=16224 bytes"
+      ],
+      "gpu_us_per_step": 20.18
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_MODE": "fused",
+          "MADDY_CUDA_THREADS": "128",
+          "MADDY_CUDA_CACHE": "1"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 4.443491971,
+      "steps_per_second": 24550.1,
+      "replica_steps_per_second": 196400.8,
+      "kernel": [
+        "CUDA kernel: cache=1 own=8 threads=128 registers=80 shared=16224 bytes"
+      ],
+      "gpu_us_per_step": 40.39
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_MODE": "fused",
+          "MADDY_CUDA_THREADS": "1024",
+          "MADDY_CUDA_CACHE": "0"
+        }
+      },
+      "error": "Simulation failed:  via argv: coordinates_ang\t=/opt/mt/initial/ang_78_flare4.pdb\nSetting parameter 'coordinates_ang' to value '/opt/mt/initial/ang_78_flare4.pdb'\nParameter 'coordinates_ang' not found!\nCreating fictional parameter 'coordinates_ang' with value '/opt/mt/initial/ang_78_flare4.pdb'\n'A_long' = '3.0'\n'A_lat' = '4.0'\n'D_long' = '12.0'\n'D_lat' = '6.7'\n'seam_coeff' = '1'\n'barrier' = 'yes'\n'a_barr_long' = '0 '\n'r_barr_long' = '0.4'\n'w_barr_long' = '0.10'\n'a_barr_lat' = '0 '\n'r_barr_lat' = '0.4'\n'w_barr_lat' = '0.15'\n'C' = '  302.2          '\n'B_fi' = ' 40000'\n'B_psi' = '40000        '\n'B_theta' = '244.7      '\n'fi0' = '   0'\n'psi0' = '  0'\n'theta0_gdp' = '\t\t0.2'\n'theta0_gtp' = '\t0.1'\n'LJ_on' = 'yes'\n'LJScale' = '0.5'\n'LJSigma' = '3.5'\nUsing default value for parameter LJ_regularization: 'LJ_regularization' = 'NO'\n'repulsive_walls' = ' \tno'\n'rep_leftborder' = ' \t0.0'\n'rep_h' = '\t\t\t\t160'\n'rep_r' = '\t\t\t80.0'\n'rep_eps' = '    \t\t0.005'\nParsing '/opt/mt/examples/disassembly_paper/conditions.conf' parameters file...\nTemp\t\t\t    300\nviscosity\t\t\t2.85e4\nis_const_conc\t\tno\nconc\t\t\t30\nhydrolysis\t\t\tyes\nkhydro\t\t\t1000000\nfreeze_temp\t\t1.0\nalpha\t\t\t5.0\ngammaR\t\t\t\t8.6e+05\ngammaTheta\t\t\t4.6e+06\nEnforced via argv: forcefield\t=/opt/mt/examples/disassembly_paper/forcefield.conf\nSetting parameter 'forcefield' to value '/opt/mt/examples/disassembly_paper/forcefield.conf'\nParameter 'forcefield' not found!\nCreating fictional parameter 'forcefield' with value '/opt/mt/examples/disassembly_paper/forcefield.conf'\nEnforced via argv: conditions\t=/opt/mt/examples/disassembly_paper/conditions.conf\nSetting parameter 'conditions' to value '/opt/mt/examples/disassembly_paper/conditions.conf'\nParameter 'conditions' not found!\nCreating fictional parameter 'conditions' with value '/opt/mt/examples/disassembly_paper/conditions.conf'\nEnforced via argv: backend\t=cuda\nSetting parameter 'backend' to value 'cuda'\nParameter 'backend' not found!\nCreating fictional parameter 'backend' with value 'cuda'\nEnforced via argv: runnum\t=8\nSetting parameter 'runnum' to value '8'\nParameter 'runnum' not found!\nCreating fictional parameter 'runnum' with value '8'\nEnforced via argv: steps\t=100000\nSetting parameter 'steps' to value '100000'\nParameter 'steps' not found!\nCreating fictional parameter 'steps' with value '100000'\nEnforced via argv: stride\t=10000\nSetting parameter 'stride' to value '10000'\nParameter 'stride' not found!\nCreating fictional parameter 'stride' with value '10000'\nEnforced via argv: dcd_xyz\t=traj_<run>.dcd\nSetting parameter 'dcd_xyz' to value 'traj_<run>.dcd'\nParameter 'dcd_xyz' not found!\nCreating fictional parameter 'dcd_xyz' with value 'traj_<run>.dcd'\nEnforced via argv: dcd_ang\t=traj_<run>.dcd_ang\nSetting parameter 'dcd_ang' to value 'traj_<run>.dcd_ang'\nParameter 'dcd_ang' not found!\nCreating fictional parameter 'dcd_ang' with value 'traj_<run>.dcd_ang'\nEnforced via argv: state_file\t=state_<run>.txt\nSetting parameter 'state_file' to value 'state_<run>.txt'\nParameter 'state_file' not found!\nCreating fictional parameter 'state_file' with value 'state_<run>.txt'\nEnforced via argv: output_energy\t=no\nSetting parameter 'output_energy' to value 'no'\nParameter 'output_energy' not found!\nCreating fictional parameter 'output_energy' with value 'no'\nEnforced via argv: coordinates_xyz\t=/opt/mt/initial/xyz_78_flare4.pdb\nSetting parameter 'coordinates_xyz' to value '/opt/mt/initial/xyz_78_flare4.pdb'\nParameter 'coordinates_xyz' not found!\nCreating fictional parameter 'coordinates_xyz' with value '/opt/mt/initial/xyz_78_flare4.pdb'\nEnforced via argv: coordinates_ang\t=/opt/mt/initial/ang_78_flare4.pdb\nSetting parameter 'coordinates_ang' to value '/opt/mt/initial/ang_78_flare4.pdb'\nParameter 'coordinates_ang' not found!\nCreating fictional parameter 'coordinates_ang' with value '/opt/mt/initial/ang_78_flare4.pdb'\n'is_const_conc' = '\tno'\n'hydrolysis' = '\t\tyes'\n'khydro' = '\t\t1000000'\n'Temp' = '\t\t    300'\n'viscosity' = '\t\t2.85e4'\n'alpha' = '\t\t5.0'\n'freeze_temp' = '\t1.0'\nReading /opt/mt/initial/xyz_78_flare4.pdb.\nFound 1014 atoms.\nDone reading '/opt/mt/initial/xyz_78_flare4.pdb'.\nReading /opt/mt/initial/ang_78_flare4.pdb.\nFound 1014 atoms.\nDone reading '/opt/mt/initial/ang_78_flare4.pdb'.\nBuilding topology....\nTopology: 1014 particles x 8 trajectories, 0 reservoir particles.\nCUDA device: NVIDIA L40S (142 SMs, compute 8.9)\n=====================================\nFatal error!\n/opt/mt/src/backend/cuda/cuda_backend.cu:242 [chooseKernel]: CUDA: no kernel fits 1014 particles (check MADDY_CUDA_THREADS/CACHE)\nStack trace (9 frames):\n/opt/mt-build/maddy(+0x27325) [0x55d05fb34325]\n/opt/mt-build/maddy(+0x274c7) [0x55d05fb344c7]\n/opt/mt-build/maddy(+0x2a093) [0x55d05fb37093]\n/opt/mt-build/maddy(+0x2dd78) [0x55d05fb3ad78]\n/opt/mt-build/maddy(+0x170dd) [0x55d05fb240dd]\n/opt/mt-build/maddy(+0xb5b0) [0x55d05fb185b0]\n/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca) [0x2b55fef061ca]\n/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b) [0x2b55fef0628b]\n/opt/mt-build/maddy(+0xbbe5) [0x55d05fb18be5]\n"
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_MODE": "fused",
+          "MADDY_CUDA_THREADS": "512",
+          "MADDY_CUDA_CACHE": "0"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 1.6875622870000022,
+      "steps_per_second": 77357.4,
+      "replica_steps_per_second": 618859.2,
+      "kernel": [
+        "CUDA kernel: cache=0 own=2 threads=512 registers=113 shared=0 bytes"
+      ],
+      "gpu_us_per_step": 12.59
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_MODE": "fused",
+          "MADDY_CUDA_THREADS": "256",
+          "MADDY_CUDA_CACHE": "0"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 2.434035098999999,
+      "steps_per_second": 48163.8,
+      "replica_steps_per_second": 385310.4,
+      "kernel": [
+        "CUDA kernel: cache=0 own=4 threads=256 registers=153 shared=0 bytes"
+      ],
+      "gpu_us_per_step": 20.43
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_MODE": "fused",
+          "MADDY_CUDA_THREADS": "128",
+          "MADDY_CUDA_CACHE": "0"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 4.255850464000005,
+      "steps_per_second": 25536.9,
+      "replica_steps_per_second": 204295.2,
+      "kernel": [
+        "CUDA kernel: cache=0 own=8 threads=128 registers=64 shared=0 bytes"
+      ],
+      "gpu_us_per_step": 38.81
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_MODE": "graph",
+          "MADDY_CUDA_GRAPH_THREADS": "64"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 4.064736689,
+      "steps_per_second": 30613.2,
+      "replica_steps_per_second": 244905.6,
+      "kernel": [
+        "CUDA kernel: multi-block CUDA graph (64 threads)"
+      ],
+      "gpu_us_per_step": 32.31
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_MODE": "graph",
+          "MADDY_CUDA_GRAPH_THREADS": "128"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 3.847162668000003,
+      "steps_per_second": 31776.6,
+      "replica_steps_per_second": 254212.8,
+      "kernel": [
+        "CUDA kernel: multi-block CUDA graph (128 threads)"
+      ],
+      "gpu_us_per_step": 31.12
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 100000,
+        "stride": 10000,
+        "env": {
+          "MADDY_CUDA_MODE": "graph",
+          "MADDY_CUDA_GRAPH_THREADS": "256"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 4.406265334000004,
+      "steps_per_second": 29192.3,
+      "replica_steps_per_second": 233538.4,
+      "kernel": [
+        "CUDA kernel: multi-block CUDA graph (256 threads)"
+      ],
+      "gpu_us_per_step": 33.9
+    }
+  ]
+}

@@ -6,8 +6,13 @@ Paper: Kliuchnikov, Klyshko et al., *CSBJ* 2022, [doi:10.1016/j.csbj.2022.01.028
 
 ![](ring.gif)
 
-This branch (`metal-port`) runs on **Apple silicon GPUs via Metal**, with a CPU reference
-backend for any platform. The original CUDA version is on `master`.
+This branch (`cuda-opt`) adds an optimized **native NVIDIA CUDA backend** to the Apple Metal
+port, with CPU and Metal reference backends retained. The original CUDA version is on `master`.
+
+For the 1,014-bead paper disassembly workload, the performance preset is **188 replicas on
+RTX PRO 6000 Blackwell**. Use **142 replicas on L40S** for slightly lower cost per replica-step.
+See [CUDA build instructions, measured results, and Modal workflow](docs/cuda-performance.md).
+The CUDA preset is `examples/disassembly_cuda/`.
 
 ## Build
 
@@ -34,7 +39,7 @@ nm per trajectory), `result_xyz.pdb` / `result_ang.pdb` (final frame). Visualize
 
 Config files: `config.conf` (run control, files), `forcefield.conf` (potentials),
 `conditions.conf` (temperature, viscosity, concentration, hydrolysis). New keys in this branch:
-`backend` (`metal` | `cpu`), `LJ_regularization` (was the `REGULARIZATION` compile option),
+`backend` (`cuda` | `metal` | `cpu`), `LJ_regularization` (was the `REGULARIZATION` compile option),
 `max_walltime` (seconds; stop cleanly at the next stride) and `state_file` (e.g.
 `dcd/state_<run>.txt`: one line per frame with a 0 = GDP / 1 = GTP / 2 = reservoir code per
 particle), and the lattice-graph keys below.
@@ -97,9 +102,10 @@ only detached dimers and oligomers exchange. `mt_len.dat` keeps the geometric co
 
 ```
 src/
-  physics/maddy_physics.h      force field, pair search, integrator, RNG -- shared by CPU and Metal
-  backend/backend.h            backend interface (buffers live in host/GPU shared memory)
+  physics/maddy_physics.h      force field, pair search, integrator, RNG -- shared by CPU, CUDA and Metal
+  backend/backend.h            backend interface, device buffers and host views
   backend/cpu/                 reference backend (loops over the shared kernel bodies)
+  backend/cuda/                native CUDA backend with resident device state
   backend/metal/               Metal kernels (.metal) and host code (.mm)
   core/                        parameters (config parsing) and topology construction
   sim/                         time loop; host-side analysis between output frames

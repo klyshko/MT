@@ -1,12 +1,11 @@
 // maddy_physics.h
 //
-// The MADDY force field, integrator and random-number generator, written once and compiled
-// twice: as plain C++ (CPU backend, host tools, tests) and as Metal Shading Language (the GPU
-// backend concatenates this file into its kernel source at build time).
+// The MADDY force field, integrator and random-number generator, compiled as plain C++,
+// CUDA C++, and Metal Shading Language. Metal embeds this file into its shader source.
 //
-// Rules for this file, so that it stays valid in both languages:
-//   * no includes outside the guarded block below, no std:: calls, no doubles, no bool fields
-//     in shared structs;
+// Rules for this file, so that it stays valid across the three backends:
+//   * no unguarded platform includes/std:: calls, no bool fields in shared structs;
+//     doubles are confined to guarded CUDA energy diagnostics;
 //   * pointers to buffers carry MD_DEVICE, the parameter block carries MD_CONSTANT, and
 //     references to locals carry MD_THREAD;
 //   * every per-particle "kernel body" is a function md_*(p, ...) that handles one particle
@@ -37,6 +36,33 @@ typedef uchar md_u8;
 #define MD_IABS(x) abs(x)
 MD_INLINE float md_uint_as_float(md_uint u) {
     return as_type<float>(u);
+}
+#elif defined(__CUDACC__)
+#include <cuda_runtime.h>
+
+#include <cstdint>
+#include <cstring>
+#define MD_DEVICE
+#define MD_CONSTANT
+#define MD_THREAD
+#define MD_INLINE __host__ __device__ __forceinline__
+typedef uint32_t md_uint;
+typedef uint8_t md_u8;
+#define MD_SIN(x) sinf(x)
+#define MD_COS(x) cosf(x)
+#define MD_EXP(x) expf(x)
+#define MD_LOG(x) logf(x)
+#define MD_SQRT(x) sqrtf(x)
+#define MD_FABS(x) fabsf(x)
+#define MD_IABS(x) abs(x)
+MD_INLINE float md_uint_as_float(md_uint u) {
+#if defined(__CUDA_ARCH__)
+    return __uint_as_float(u);
+#else
+    float f;
+    std::memcpy(&f, &u, sizeof(f));
+    return f;
+#endif
 }
 #else
 #include <cmath>
@@ -73,7 +99,7 @@ MD_INLINE float md_uint_as_float(md_uint u) {
 #define MD_ANGLE_CUTOFF 1.0f  // bending terms act only while the bond length is below this
 #define MD_PAIR_CUTOFF 2.5f   // distance at which long./lat. bonds are (re)assigned
 #define MD_ZERO_INDEX 999999  // sentinel standing for particle 0 in signed lateral lists
-#define MD_MAX_TRAJ 128       // max trajectories per run (size of DeviceParams::zs)
+#define MD_MAX_TRAJ 512       // permits full SM-sized batches and two-wave batches on NVIDIA GPUs
 #define MD_KB 0.0019872041f   // kcal/(mol K)
 #define MD_PF_NUMBER 13
 #define MD_ANG_THRES 1.0f
@@ -181,8 +207,8 @@ struct RunArgs {
 #define MD_BUF_ON_TUBULE_PREV 18
 #define MD_BUF_HYDRO_RNG 19
 #define MD_BUF_ARGS 20
-#define MD_BUF_LJ_REF 21     // positions at the last LJ list build (Float4 per particle)
-#define MD_BUF_LJ_FLAG 22    // per trajectory: 1 = some particle moved too far, rebuild
+#define MD_BUF_LJ_REF 21   // positions at the last LJ list build (Float4 per particle)
+#define MD_BUF_LJ_FLAG 22  // per trajectory: 1 = some particle moved too far, rebuild
 #define MD_BUF_COUNT 23
 
 // ---------------------------------------------------------------------------------------------
@@ -229,7 +255,12 @@ MD_INLINE V3 md_rotate(M33 m, V3 a) {
 // Rotation matrix M = Rz(psi) Ry(theta) Rx(fi) of a monomer and its derivatives w.r.t. the
 // three Euler angles.
 struct Frame {
-    M33 m, dfi, dtheta, dpsi;
+    M33 m;
+#if defined(__CUDACC__) && defined(MADDY_CUDA_OPTIMIZED_MATH)
+    V3 axisFi, axisTheta;
+#else
+    M33 dfi, dtheta, dpsi;
+#endif
 };
 
 MD_INLINE Frame md_frame(float fi, float theta, float psi) {
@@ -240,6 +271,10 @@ MD_INLINE Frame md_frame(float fi, float theta, float psi) {
     F.m =
         m33(v3(cp * ct, cp * st * sf - sp * cf, cp * st * cf + sp * sf),
             v3(sp * ct, sp * st * sf + cp * cf, sp * st * cf - cp * sf), v3(-st, ct * sf, ct * cf));
+#if defined(__CUDACC__) && defined(MADDY_CUDA_OPTIMIZED_MATH)
+    F.axisFi = v3(cp * ct, sp * ct, -st);
+    F.axisTheta = v3(-sp, cp, 0.0f);
+#else
     F.dfi =
         m33(v3(0.0f, cp * st * cf + sp * sf, -cp * st * sf + sp * cf),
             v3(0.0f, sp * st * cf - cp * sf, -sp * st * sf - cp * cf), v3(0.0f, ct * cf, -ct * sf));
@@ -247,6 +282,7 @@ MD_INLINE Frame md_frame(float fi, float theta, float psi) {
                    v3(-sp * st, sp * ct * sf, sp * ct * cf), v3(-ct, -st * sf, -st * cf));
     F.dpsi = m33(v3(-sp * ct, -sp * st * sf - cp * cf, -sp * st * cf + cp * sf),
                  v3(cp * ct, cp * st * sf - sp * cf, cp * st * cf + sp * sf), v3(0.0f, 0.0f, 0.0f));
+#endif
     return F;
 }
 
@@ -297,9 +333,19 @@ MD_INLINE SiteBond md_site_bond_m(Coord ri, Frame Fi, V3 a, Coord rj, M33 Mj, V3
     s.gx = d.x;
     s.gy = d.y;
     s.gz = d.z;
+#if defined(__CUDACC__) && defined(MADDY_CUDA_OPTIMIZED_MATH)
+    // d dot (axis cross si) = axis dot (si cross d). For Rz(psi) Ry(theta) Rx(fi),
+    // the three world-space Euler axes are M[:,0], Rz(psi)*ey, and ez. This is
+    // algebraically the same gradient, without keeping three derivative matrices live.
+    const V3 torque = v3(si.y * d.z - si.z * d.y, si.z * d.x - si.x * d.z, si.x * d.y - si.y * d.x);
+    s.gfi = v3_dot(Fi.axisFi, torque);
+    s.gtheta = v3_dot(Fi.axisTheta, torque);
+    s.gpsi = torque.z;
+#else
     s.gfi = v3_dot(d, md_rotate(Fi.dfi, a));
     s.gtheta = v3_dot(d, md_rotate(Fi.dtheta, a));
     s.gpsi = v3_dot(d, md_rotate(Fi.dpsi, a));
+#endif
     return s;
 }
 
@@ -415,13 +461,13 @@ MD_INLINE int md_lj_slot(MD_CONSTANT const DeviceParams& P, int p, int k) {
 // md_euler_rot). Returns the generalized force (zero for reservoir particles).
 template <typename PosPtr, typename RotPtr>
 MD_INLINE Coord md_force_on(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE const Coord* r,
-                                MD_DEVICE const int* harmonicCount,
-                                MD_DEVICE const int* harmonic, MD_DEVICE const int* longCount,
-                                MD_DEVICE const int* longList, MD_DEVICE const int* latCount,
-                                MD_DEVICE const int* latList, MD_DEVICE const int* ljCount,
-                                MD_DEVICE const int* ljList, MD_DEVICE const md_u8* extra,
-                                MD_DEVICE const int* monType, MD_DEVICE const int* gtp,
-                                MD_DEVICE const int* onTubule, PosPtr pos, RotPtr rot) {
+                            MD_DEVICE const int* harmonicCount, MD_DEVICE const int* harmonic,
+                            MD_DEVICE const int* longCount, MD_DEVICE const int* longList,
+                            MD_DEVICE const int* latCount, MD_DEVICE const int* latList,
+                            MD_DEVICE const int* ljCount, MD_DEVICE const int* ljList,
+                            MD_DEVICE const md_u8* extra, MD_DEVICE const int* monType,
+                            MD_DEVICE const int* gtp, MD_DEVICE const int* onTubule, PosPtr pos,
+                            RotPtr rot) {
     const int ind = p % P.Ntot;
     const int traj = p / P.Ntot;
     Coord out;
@@ -516,9 +562,16 @@ MD_INLINE Coord md_force_on(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE 
         for (int k = 0; k < ljCount[p]; k++) {
             const int j = ljList[md_lj_slot(P, p, k)];
             const float dx = ri.x - pos[j].x, dy = ri.y - pos[j].y, dz = ri.z - pos[j].z;
+#if defined(__CUDACC__) && defined(MADDY_CUDA_OPTIMIZED_MATH)
+            const float dr2 = dx * dx + dy * dy + dz * dz;
+            const float dr = P.ljRegularization ? MD_SQRT(dr2) : 0.0f;
+            if (dr2 < MD_LJ_CUTOFF * MD_LJ_CUTOFF) {
+                const float dr4 = dr2 * dr2;
+#else
             const float dr = MD_SQRT(dx * dx + dy * dy + dz * dz);
             if (dr < MD_LJ_CUTOFF) {
                 const float dr2 = dr * dr, dr4 = dr2 * dr2;
+#endif
                 float df = 6.0f / (dr4 * dr4);
                 if (P.ljRegularization &&
                     P.ljScale * P.ljSigma6 * df * dr > P.gammaR * MD_R_MON / P.dt) {
@@ -612,9 +665,8 @@ MD_INLINE void md_build_pairs(int p, MD_CONSTANT const DeviceParams& P, MD_DEVIC
         }
         if (latCand) {
             for (int swapped = 1; swapped >= 0; swapped--) {
-                const float dist =
-                    swapped ? md_norm(v3_sub(iS1, v3_add(pj, md_rotate(Mj, s2))))
-                            : md_norm(v3_sub(iS2, v3_add(pj, md_rotate(Mj, s1))));
+                const float dist = swapped ? md_norm(v3_sub(iS1, v3_add(pj, md_rotate(Mj, s2))))
+                                           : md_norm(v3_sub(iS2, v3_add(pj, md_rotate(Mj, s1))));
                 if (dist < MD_PAIR_CUTOFF && nLat < P.maxLateral) {
                     const int idx = (j != 0) ? j : MD_ZERO_INDEX;
                     latList[P.maxLateral * p + nLat] = swapped ? -idx : idx;
@@ -670,6 +722,18 @@ MD_INLINE bool md_lj_moved(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE c
     return md_sq(c.x - o.x) + md_sq(c.y - o.y) + md_sq(c.z - o.z) > P.ljRebuildDisp2;
 }
 
+// Energy diagnostics contain B*(1-cos(angle)) with large B and tiny angles. CUDA fast
+// cosine loses enough low bits here to bias the summed bending energy. Use correctly
+// rounded float cosine via the double-precision function only for these infrequent outputs;
+// force/integration kernels retain fast single-precision math.
+MD_INLINE float md_energy_cos(float x) {
+#if defined(__CUDACC__)
+    return static_cast<float>(cos(static_cast<double>(x)));
+#else
+    return MD_COS(x);
+#endif
+}
+
 // Energy terms of particle p (pair terms are counted from both sides and halved here).
 MD_INLINE void md_compute_energy(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE const Coord* r,
                                  MD_DEVICE EnergyTerms* energies,
@@ -700,11 +764,11 @@ MD_INLINE void md_compute_energy(int p, MD_CONSTANT const DeviceParams& P, MD_DE
             if (s.dist < MD_ANGLE_CUTOFF) {
                 const float psiij = ri.psi - rj.psi, fiij = ri.fi - rj.fi;
                 const float thetaji = rj.theta - ri.theta;
-                U_psi += P.B_psi * (1.0f - MD_COS(psiij - P.psi0));
-                U_fi += P.B_fi * (1.0f - MD_COS(fiij - P.fi0));
+                U_psi += P.B_psi * (1.0f - md_energy_cos(psiij - P.psi0));
+                U_fi += P.B_fi * (1.0f - md_energy_cos(fiij - P.fi0));
                 const float theta0 = (gtp[p] == 1) ? P.theta0_gtp : P.theta0_gdp;
                 // ORIGINAL BEHAVIOUR: theta_ji here vs theta_ij in the longitudinal term below.
-                U_theta += P.B_theta * (1.0f - MD_COS(thetaji - theta0));
+                U_theta += P.B_theta * (1.0f - md_energy_cos(thetaji - theta0));
             }
         }
 
@@ -723,9 +787,9 @@ MD_INLINE void md_compute_energy(int p, MD_CONSTANT const DeviceParams& P, MD_DE
                 const float thetaij = ri.theta - rj.theta;
                 const int last = (ri.z > rj.z) ? p : (j + base);
                 const float theta0 = (gtp[last] == 1) ? P.theta0_gtp : P.theta0_gdp;
-                U_psi += P.B_psi * (1.0f - MD_COS(psiij - P.psi0));
-                U_fi += P.B_fi * (1.0f - MD_COS(fiij - P.fi0));
-                U_theta += P.B_theta * (1.0f - MD_COS(thetaij - theta0));
+                U_psi += P.B_psi * (1.0f - md_energy_cos(psiij - P.psi0));
+                U_fi += P.B_fi * (1.0f - md_energy_cos(fiij - P.fi0));
+                U_theta += P.B_theta * (1.0f - md_energy_cos(thetaij - theta0));
             }
         }
 

@@ -14,3 +14,4 @@ examples/*/mt_len.dat
 examples/*/result_*.pdb
 runs/
 tools/viewer/data.json
+**/__pycache__/

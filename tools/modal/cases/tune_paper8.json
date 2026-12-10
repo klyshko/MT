@@ -1,0 +1,164 @@
+[
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 100000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_MODE": "fused",
+      "MADDY_CUDA_THREADS": "1024",
+      "MADDY_CUDA_CACHE": "2"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 100000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_MODE": "fused",
+      "MADDY_CUDA_THREADS": "512",
+      "MADDY_CUDA_CACHE": "2"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 100000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_MODE": "fused",
+      "MADDY_CUDA_THREADS": "256",
+      "MADDY_CUDA_CACHE": "2"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 100000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_MODE": "fused",
+      "MADDY_CUDA_THREADS": "128",
+      "MADDY_CUDA_CACHE": "2"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 100000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_MODE": "fused",
+      "MADDY_CUDA_THREADS": "1024",
+      "MADDY_CUDA_CACHE": "1"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 100000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_MODE": "fused",
+      "MADDY_CUDA_THREADS": "512",
+      "MADDY_CUDA_CACHE": "1"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 100000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_MODE": "fused",
+      "MADDY_CUDA_THREADS": "256",
+      "MADDY_CUDA_CACHE": "1"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 100000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_MODE": "fused",
+      "MADDY_CUDA_THREADS": "128",
+      "MADDY_CUDA_CACHE": "1"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 100000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_MODE": "fused",
+      "MADDY_CUDA_THREADS": "1024",
+      "MADDY_CUDA_CACHE": "0"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 100000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_MODE": "fused",
+      "MADDY_CUDA_THREADS": "512",
+      "MADDY_CUDA_CACHE": "0"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 100000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_MODE": "fused",
+      "MADDY_CUDA_THREADS": "256",
+      "MADDY_CUDA_CACHE": "0"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 100000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_MODE": "fused",
+      "MADDY_CUDA_THREADS": "128",
+      "MADDY_CUDA_CACHE": "0"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 100000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_MODE": "graph",
+      "MADDY_CUDA_GRAPH_THREADS": "64"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 100000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_MODE": "graph",
+      "MADDY_CUDA_GRAPH_THREADS": "128"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 100000,
+    "stride": 10000,
+    "env": {
+      "MADDY_CUDA_MODE": "graph",
+      "MADDY_CUDA_GRAPH_THREADS": "256"
+    }
+  }
+]

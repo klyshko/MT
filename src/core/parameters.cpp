@@ -51,7 +51,9 @@ Parameters loadParameters(const char* configFile, int argc, char** argv) {
     parseParametersFile(configFile, argc, argv);
     {
         char buf[256];
-#if defined(__APPLE__)
+#if defined(MADDY_WITH_CUDA)
+        getParameter(buf, "backend", "cuda", 1);
+#elif defined(__APPLE__)
         getParameter(buf, "backend", "metal", 1);
 #else
         getParameter(buf, "backend", "cpu", 1);
@@ -109,7 +111,8 @@ Parameters loadParameters(const char* configFile, int argc, char** argv) {
         char buf[64];
         getParameter(buf, "on_tube", "geometry", 1);
         const char* mode = strtok(buf, " \t");
-        if (mode && strcmp(mode, "graph") == 0) par.onTubeGraph = true;
+        if (mode && strcmp(mode, "graph") == 0)
+            par.onTubeGraph = true;
         else if (!mode || strcmp(mode, "geometry") != 0)
             DIE("on_tube must be geometry or graph, got %s", buf);
     }
@@ -117,7 +120,8 @@ Parameters loadParameters(const char* configFile, int argc, char** argv) {
         char buf[256];
         getParameter(buf, "insert_region", "top", 1);
         const char* mode = strtok(buf, " \t");
-        if (mode && strcmp(mode, "box") == 0) par.insertInBox = true;
+        if (mode && strcmp(mode, "box") == 0)
+            par.insertInBox = true;
         else if (!mode || strcmp(mode, "top") != 0)
             DIE("insert_region must be top or box, got %s", buf);
     }

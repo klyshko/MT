@@ -1,0 +1,51 @@
+{
+  "gpu_requested": "H100",
+  "nvidia_smi": "Thu Dec 10 16:23:25 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA H100 80GB HBM3          On  |   00000000:00:0B.0 Off |                    0 |\n| N/A   38C    P0            254W /  700W |       4MiB /  81559MiB |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n",
+  "mode": "tune",
+  "elapsed_seconds": 36.348206423,
+  "results": [
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 132,
+        "steps": 1000000,
+        "stride": 250000
+      },
+      "backend": "cuda",
+      "process_seconds": 12.146823537,
+      "steps_per_second": 86755.5,
+      "replica_steps_per_second": 11451726.0,
+      "kernel": [
+        "CUDA kernel: cache=2 own=1 threads=1024 registers=64 shared=32448 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA H100 80GB HBM3 (132 SMs, compute 9.0)"
+      ],
+      "gpu_us_per_step": 11.27,
+      "finite_trajectories": true,
+      "sanitizer_summary": []
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 264,
+        "steps": 1000000,
+        "stride": 250000
+      },
+      "backend": "cuda",
+      "process_seconds": 23.485151083999995,
+      "steps_per_second": 43737.5,
+      "replica_steps_per_second": 11546700.0,
+      "kernel": [
+        "CUDA kernel: cache=2 own=1 threads=1024 registers=64 shared=32448 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA H100 80GB HBM3 (132 SMs, compute 9.0)"
+      ],
+      "gpu_us_per_step": 22.33,
+      "finite_trajectories": true,
+      "sanitizer_summary": []
+    }
+  ],
+  "source_snapshot": "maddy-cuda-c3ba24bfbcf4e26c"
+}

@@ -1,0 +1,51 @@
+{
+  "gpu_requested": "L4",
+  "nvidia_smi": "Thu Dec 10 16:23:47 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA L4                      On  |   00000000:00:06.0 Off |                    0 |\n| N/A   69C    P0             57W /   72W |       3MiB /  23034MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n",
+  "mode": "tune",
+  "elapsed_seconds": 54.812131513000004,
+  "results": [
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 58,
+        "steps": 1000000,
+        "stride": 250000
+      },
+      "backend": "cuda",
+      "process_seconds": 18.06948465,
+      "steps_per_second": 56940.7,
+      "replica_steps_per_second": 3302560.5999999996,
+      "kernel": [
+        "CUDA kernel: cache=2 own=1 threads=1024 registers=64 shared=32448 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA L4 (58 SMs, compute 8.9)"
+      ],
+      "gpu_us_per_step": 17.36,
+      "finite_trajectories": true,
+      "sanitizer_summary": []
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 116,
+        "steps": 1000000,
+        "stride": 250000
+      },
+      "backend": "cuda",
+      "process_seconds": 36.115764489,
+      "steps_per_second": 28075.4,
+      "replica_steps_per_second": 3256746.4000000004,
+      "kernel": [
+        "CUDA kernel: cache=2 own=1 threads=1024 registers=64 shared=32448 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA L4 (58 SMs, compute 8.9)"
+      ],
+      "gpu_us_per_step": 35.23,
+      "finite_trajectories": true,
+      "sanitizer_summary": []
+    }
+  ],
+  "source_snapshot": "maddy-cuda-c3ba24bfbcf4e26c"
+}

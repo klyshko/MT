@@ -1,0 +1,38 @@
+[
+  {
+    "example": "disassembly",
+    "replicas": 2,
+    "steps": 300,
+    "stride": 13,
+    "env": {
+      "MADDY_CUDA_WIDE": "1"
+    }
+  },
+  {
+    "example": "assembly",
+    "replicas": 2,
+    "steps": 300,
+    "stride": 13,
+    "env": {
+      "MADDY_CUDA_WIDE": "1"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 2,
+    "steps": 300,
+    "stride": 13,
+    "env": {
+      "MADDY_CUDA_WIDE": "1"
+    }
+  },
+  {
+    "example": "assembly_paper",
+    "replicas": 2,
+    "steps": 300,
+    "stride": 13,
+    "env": {
+      "MADDY_CUDA_WIDE": "1"
+    }
+  }
+]

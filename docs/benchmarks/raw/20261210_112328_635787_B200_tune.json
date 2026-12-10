@@ -1,0 +1,51 @@
+{
+  "gpu_requested": "B200",
+  "nvidia_smi": "Thu Dec 10 16:23:28 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA B200                    On  |   00000000:94:00.0 Off |                    0 |\n| N/A   45C    P0            472W / 1000W |       4MiB / 183359MiB |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n",
+  "mode": "tune",
+  "elapsed_seconds": 38.465485809,
+  "results": [
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 148,
+        "steps": 1000000,
+        "stride": 250000
+      },
+      "backend": "cuda",
+      "process_seconds": 14.066114219,
+      "steps_per_second": 84632.0,
+      "replica_steps_per_second": 12525536.0,
+      "kernel": [
+        "CUDA kernel: cache=2 own=1 threads=1024 registers=64 shared=32448 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA B200 (148 SMs, compute 10.0)"
+      ],
+      "gpu_us_per_step": 11.67,
+      "finite_trajectories": true,
+      "sanitizer_summary": []
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 296,
+        "steps": 1000000,
+        "stride": 250000
+      },
+      "backend": "cuda",
+      "process_seconds": 23.981308249999998,
+      "steps_per_second": 42513.3,
+      "replica_steps_per_second": 12583936.8,
+      "kernel": [
+        "CUDA kernel: cache=2 own=1 threads=1024 registers=64 shared=32448 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA B200 (148 SMs, compute 10.0)"
+      ],
+      "gpu_us_per_step": 23.24,
+      "finite_trajectories": true,
+      "sanitizer_summary": []
+    }
+  ],
+  "source_snapshot": "maddy-cuda-c3ba24bfbcf4e26c"
+}
