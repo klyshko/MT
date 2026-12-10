@@ -1,0 +1,85 @@
+{
+  "gpu_requested": "RTX-PRO-6000",
+  "cuda_architectures": "90-virtual",
+  "nvidia_smi": "Thu Dec 10 17:23:16 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA RTX PRO 6000 Blac...    On  |   00000000:89:00.0 Off |                    0 |\n| N/A   35C    P0             99W /  600W |       6MiB /  97887MiB |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n",
+  "mode": "tune",
+  "elapsed_seconds": 19.164436059,
+  "results": [
+    {
+      "config": {
+        "example": "disassembly",
+        "size": "120",
+        "replicas": 2,
+        "steps": 23,
+        "stride": 11,
+        "sanitize": "memcheck"
+      },
+      "backend": "cuda",
+      "process_seconds": 5.490888908,
+      "steps_per_second": 224.7,
+      "replica_steps_per_second": 449.4,
+      "kernel": [
+        "CUDA kernel: cache=6 own=2 threads=1024 registers=56 shared=37440 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 4267.51,
+      "finite_trajectories": true,
+      "sanitizer_summary": [
+        "========= ERROR SUMMARY: 0 errors"
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly",
+        "size": "120",
+        "replicas": 2,
+        "steps": 23,
+        "stride": 11,
+        "sanitize": "racecheck"
+      },
+      "backend": "cuda",
+      "process_seconds": 13.19430046,
+      "steps_per_second": 1.8,
+      "replica_steps_per_second": 3.6,
+      "kernel": [
+        "CUDA kernel: cache=6 own=2 threads=1024 registers=56 shared=37440 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 544576.53,
+      "finite_trajectories": true,
+      "sanitizer_summary": [
+        "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly",
+        "size": "120",
+        "replicas": 2,
+        "steps": 23,
+        "stride": 11,
+        "sanitize": "synccheck"
+      },
+      "backend": "cuda",
+      "process_seconds": 0.3996730300000024,
+      "steps_per_second": 3611.4,
+      "replica_steps_per_second": 7222.8,
+      "kernel": [
+        "CUDA kernel: cache=6 own=2 threads=1024 registers=56 shared=37440 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 107.59,
+      "finite_trajectories": true,
+      "sanitizer_summary": [
+        "========= ERROR SUMMARY: 0 errors"
+      ]
+    }
+  ],
+  "source_snapshot": "maddy-cuda-962f8e5bdbbe6694"
+}

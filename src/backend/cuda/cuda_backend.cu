@@ -293,7 +293,12 @@ private:
             target = reinterpret_cast<const void*>(wideKernel<CACHE>);
             CUDA_CHECK(cudaFuncGetAttributes(&attr, target));
         }
-        const size_t bytes = CACHE ? static_cast<size_t>(P_.Ntot) * sizeof(Float4) * CACHE : 0;
+        const size_t words = CACHE == 7   ? 15
+                             : CACHE == 6 ? 6
+                             : CACHE >= 4 ? 10
+                             : CACHE == 3 ? 7
+                                          : 4 * CACHE;
+        const size_t bytes = static_cast<size_t>(P_.Ntot) * words * sizeof(float);
         if (requestedThreads > attr.maxThreadsPerBlock ||
             requestedThreads * ((attr.numRegs + 7) / 8 * 8) > props_.regsPerBlock ||
             bytes + attr.sharedSizeBytes > static_cast<size_t>(props_.sharedMemPerBlockOptin))
@@ -309,12 +314,12 @@ private:
     }
     void chooseKernel() {
         const int forcedCache = setting("MADDY_CUDA_CACHE", -1);
-        if (forcedCache > 2) DIE("MADDY_CUDA_CACHE must be 0, 1 or 2");
+        if (forcedCache > 7) DIE("MADDY_CUDA_CACHE must be between 0 and 7");
         const int forced = setting("MADDY_CUDA_THREADS", 0);
         if (forced && (forced > 1024 || forced % 32))
             DIE("MADDY_CUDA_THREADS must be a multiple of 32 in [32,1024]");
         const int options[] = {std::min(1024, (P_.Ntot + 31) / 32 * 32), 512, 256, 128};
-        for (int cache : {2, 1, 0}) {
+        for (int cache : {6, 5, 3, 2, 1, 0, 4, 7}) {
             if (forcedCache >= 0 && cache != forcedCache) continue;
             for (int choice : options) {
                 const int threads = forced ? forced : choice;
@@ -324,6 +329,11 @@ private:
     candidate<C, 4>(threads, cache); \
     candidate<C, 8>(threads, cache); \
     candidate<C, 0>(threads, cache)
+                TRY(7);
+                TRY(6);
+                TRY(5);
+                TRY(4);
+                TRY(3);
                 TRY(2);
                 TRY(1);
                 TRY(0);

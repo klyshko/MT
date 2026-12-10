@@ -73,6 +73,8 @@ def main():
                 / statistics.median(aggregate)
                 * 1e9,
                 source_report="raw/" + path.name,
+                source_snapshot=record.get("source_snapshot"),
+                kernel=rows[0].get("kernel"),
                 cuda_architectures=record.get(
                     "cuda_architectures", "89;90 (Hopper PTX fallback on Blackwell)"
                 ),
@@ -90,21 +92,24 @@ def main():
     validation_path, validation = max(validations, key=lambda x: x[0].name)
     selected.add(validation_path)
     checks = [c for x in validation["results"] for c in x.get("validation", [])]
-    sanitizers = []
+    sanitizer_checks = {}
     for p, r in all_results:
         rows = [x for x in r["results"] if x["config"].get("sanitize")]
         if rows:
             if any(x.get("error") for x in rows):
                 continue
             selected.add(p)
-            sanitizers = [
-                {
-                    "mode": x["config"]["env"]["MADDY_CUDA_MODE"],
-                    "tool": x["config"]["sanitize"],
+            for x in rows:
+                config = x["config"]
+                mode = config.get("env", {}).get("MADDY_CUDA_MODE", "fused")
+                size = config.get("size", "78_flare4")
+                sanitizer_checks[(mode, size, config["sanitize"])] = {
+                    "mode": mode,
+                    "size": size,
+                    "tool": config["sanitize"],
                     "summary": x["sanitizer_summary"],
                 }
-                for x in rows
-            ]
+    sanitizers = list(sanitizer_checks.values())
     # Retain the production-stride batch sweep and original port baseline as evidence.
     for p, r in all_results:
         reps = {x["config"].get("replicas") for x in r["results"]}
@@ -176,7 +181,8 @@ def main():
         "",
         "RTX PRO 6000 / 188 is the maximum-throughput recommendation. L40S / 142 is the",
         "lower-cost-per-step alternative. Repeated long-run medians are used for RTX and L40S;",
-        "the other GPUs use a one-million-step run at their full-SM batch. Costs are estimates",
+        "the other GPUs retain the earlier cache=2 baseline, using a one-million-step run at their full-SM batch.",
+        "Only RTX and L40S were remeasured after the full shared-state optimization. Costs are estimates",
         "using GPU plus two CPU cores and 4 GiB RAM at the captured Modal rates.",
         "Build time, startup, storage, and egress are excluded. See [raw data and validation](cuda_summary.json).",
         "",

@@ -1,0 +1,154 @@
+{
+  "gpu_requested": "RTX-PRO-6000",
+  "cuda_architectures": "90-virtual",
+  "nvidia_smi": "Thu Dec 10 17:15:50 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA RTX PRO 6000 Blac...    On  |   00000000:84:00.0 Off |                    0 |\n| N/A   53C    P0            394W /  600W |       3MiB /  97887MiB |      1%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n",
+  "mode": "tune",
+  "elapsed_seconds": 56.36146669099999,
+  "results": [
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 1000000,
+        "stride": 250000,
+        "env": {
+          "MADDY_CUDA_CACHE": "5"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 9.387968669000001,
+      "steps_per_second": 111441.0,
+      "replica_steps_per_second": 891528.0,
+      "kernel": [
+        "CUDA kernel: cache=5 own=1 threads=1024 registers=64 shared=40560 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 8.96,
+      "finite_trajectories": true,
+      "sanitizer_summary": []
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 1000000,
+        "stride": 250000,
+        "env": {
+          "MADDY_CUDA_CACHE": "6"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 9.139902224,
+      "steps_per_second": 112551.1,
+      "replica_steps_per_second": 900408.8,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 8.87,
+      "finite_trajectories": true,
+      "sanitizer_summary": []
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 8,
+        "steps": 1000000,
+        "stride": 250000,
+        "env": {
+          "MADDY_CUDA_CACHE": "7"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 9.380178560000001,
+      "steps_per_second": 111672.5,
+      "replica_steps_per_second": 893380.0,
+      "kernel": [
+        "CUDA kernel: cache=7 own=1 threads=1024 registers=64 shared=60840 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 8.94,
+      "finite_trajectories": true,
+      "sanitizer_summary": []
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 188,
+        "steps": 1000000,
+        "stride": 250000,
+        "env": {
+          "MADDY_CUDA_CACHE": "5"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 9.306904836999998,
+      "steps_per_second": 111998.1,
+      "replica_steps_per_second": 21055642.8,
+      "kernel": [
+        "CUDA kernel: cache=5 own=1 threads=1024 registers=64 shared=40560 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 8.71,
+      "finite_trajectories": true,
+      "sanitizer_summary": []
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 188,
+        "steps": 1000000,
+        "stride": 250000,
+        "env": {
+          "MADDY_CUDA_CACHE": "6"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 9.246315310999996,
+      "steps_per_second": 113129.9,
+      "replica_steps_per_second": 21268421.2,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 8.61,
+      "finite_trajectories": true,
+      "sanitizer_summary": []
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 188,
+        "steps": 1000000,
+        "stride": 250000,
+        "env": {
+          "MADDY_CUDA_CACHE": "7"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 9.241050121999997,
+      "steps_per_second": 112346.0,
+      "replica_steps_per_second": 21121048.0,
+      "kernel": [
+        "CUDA kernel: cache=7 own=1 threads=1024 registers=64 shared=60840 bytes wide=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 8.68,
+      "finite_trajectories": true,
+      "sanitizer_summary": []
+    }
+  ],
+  "source_snapshot": "maddy-cuda-dcc5f6ee324b881f"
+}

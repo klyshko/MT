@@ -1,0 +1,26 @@
+[
+  {
+    "example": "disassembly",
+    "size": "120",
+    "replicas": 2,
+    "steps": 23,
+    "stride": 11,
+    "sanitize": "memcheck"
+  },
+  {
+    "example": "disassembly",
+    "size": "120",
+    "replicas": 2,
+    "steps": 23,
+    "stride": 11,
+    "sanitize": "racecheck"
+  },
+  {
+    "example": "disassembly",
+    "size": "120",
+    "replicas": 2,
+    "steps": 23,
+    "stride": 11,
+    "sanitize": "synccheck"
+  }
+]

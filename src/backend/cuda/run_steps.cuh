@@ -9,38 +9,174 @@ struct md_tg_quat_rot {
     }
 };
 
+// Packed shared cache: no unused fourth position component, and unit-stride banks
+// for neighboring particle indices instead of a four-word AoS stride.
+struct md_soa_pos {
+    const float* data;
+    int n;
+    __device__ __forceinline__ V3 operator[](int j) const {
+        return v3(data[j], data[n + j], data[2 * n + j]);
+    }
+};
+struct md_soa_quat_rot {
+    const float* data;
+    int n;
+    __device__ __forceinline__ M33 operator[](int j) const {
+        return md_quat_to_m33(data[j], data[n + j], data[2 * n + j], data[3 * n + j]);
+    }
+};
+
+struct md_soa_euler_rot {
+    const float* data;
+    int n;
+    __device__ __forceinline__ M33 operator[](int j) const {
+        return md_rotation(data[j], data[n + j], data[2 * n + j]);
+    }
+};
+struct md_soa_matrix_rot {
+    const float* data;
+    int n;
+    __device__ __forceinline__ M33 operator[](int j) const {
+        return m33(v3(data[j], data[n + j], data[2 * n + j]),
+                   v3(data[3 * n + j], data[4 * n + j], data[5 * n + j]),
+                   v3(data[6 * n + j], data[7 * n + j], data[8 * n + j]));
+    }
+};
+__device__ __forceinline__ Frame md_force_frame(Coord ri, md_soa_matrix_rot rot, int ind) {
+#if defined(MADDY_CUDA_OPTIMIZED_MATH)
+    Frame F;
+    F.m = rot[ind];
+    F.axisFi = v3(F.m.r0.x, F.m.r1.x, F.m.r2.x);
+    F.axisTheta = v3(-MD_SIN(ri.psi), MD_COS(ri.psi), 0);
+    return F;
+#else
+    return md_frame(ri.fi, ri.theta, ri.psi);
+#endif
+}
+
+// Read/write proxy for a trajectory kept entirely on chip. Shared physics sees the
+// same Coord values as a device pointer, while stores update six packed shared arrays.
+struct md_shared_coord_ref {
+    float* data;
+    int n, j;
+    __device__ __forceinline__ operator Coord() const {
+        return Coord{data[j],
+                     data[n + j],
+                     data[2 * n + j],
+                     data[3 * n + j],
+                     data[4 * n + j],
+                     data[5 * n + j],
+                     0};
+    }
+    __device__ __forceinline__ void operator=(Coord c) const {
+        data[j] = c.x;
+        data[n + j] = c.y;
+        data[2 * n + j] = c.z;
+        data[3 * n + j] = c.fi;
+        data[4 * n + j] = c.theta;
+        data[5 * n + j] = c.psi;
+    }
+};
+struct md_shared_coords {
+    float* data;
+    int n, base;
+    __device__ __forceinline__ md_shared_coord_ref operator[](int p) const {
+        return md_shared_coord_ref{data, n, p - base};
+    }
+};
+
 template <int CACHE>
-__device__ __forceinline__ void cache_particle(Float4* tgPos, Float4* tgQuat, int i, Coord c) {
-    if (CACHE >= 1) tgPos[i] = Float4{c.x, c.y, c.z, 0.0f};
-    if (CACHE >= 2) {
-        const Float4 q = md_quat_from_euler(c.fi, c.theta, c.psi);
-        tgQuat[i] = Float4{q.x, q.y, q.z, q.w};
+__device__ __forceinline__ void cache_particle(Float4* tgPos, Float4* tgQuat, int i, Coord c,
+                                               int n) {
+    if constexpr (CACHE >= 3) {
+        float* data = reinterpret_cast<float*>(tgPos);
+        data[i] = c.x;
+        data[n + i] = c.y;
+        data[2 * n + i] = c.z;
+        const int offset = CACHE >= 4 ? 6 : 3;
+        if constexpr (CACHE >= 4) {
+            data[3 * n + i] = c.fi;
+            data[4 * n + i] = c.theta;
+            data[5 * n + i] = c.psi;
+        }
+        if constexpr (CACHE == 7) {
+            const M33 m = md_rotation(c.fi, c.theta, c.psi);
+            data[6 * n + i] = m.r0.x;
+            data[7 * n + i] = m.r0.y;
+            data[8 * n + i] = m.r0.z;
+            data[9 * n + i] = m.r1.x;
+            data[10 * n + i] = m.r1.y;
+            data[11 * n + i] = m.r1.z;
+            data[12 * n + i] = m.r2.x;
+            data[13 * n + i] = m.r2.y;
+            data[14 * n + i] = m.r2.z;
+        } else if constexpr (CACHE != 6) {
+            const Float4 q = md_quat_from_euler(c.fi, c.theta, c.psi);
+            data[offset * n + i] = q.x;
+            data[(offset + 1) * n + i] = q.y;
+            data[(offset + 2) * n + i] = q.z;
+            data[(offset + 3) * n + i] = q.w;
+        }
+    } else {
+        if (CACHE >= 1) tgPos[i] = Float4{c.x, c.y, c.z, 0.0f};
+        if (CACHE >= 2) {
+            const Float4 q = md_quat_from_euler(c.fi, c.theta, c.psi);
+            tgQuat[i] = Float4{q.x, q.y, q.z, q.w};
+        }
     }
 }
 
-template <int CACHE>
-__device__ __forceinline__ Coord force_on(int p, int base, const DeviceParams& P, const Coord* r,
+template <int CACHE, typename CoordPtr>
+__device__ __forceinline__ Coord force_on(int p, int base, const DeviceParams& P, CoordPtr r,
                                           const int* harmonicCount, const int* harmonic,
                                           const int* longCount, const int* longList,
                                           const int* latCount, const int* latList,
                                           const int* ljCount, const int* ljList, const md_u8* extra,
                                           const int* monType, const int* gtp, const int* onTubule,
                                           Float4* tgPos, Float4* tgQuat) {
-    const md_euler_rot eulerRot = {r + base};
-    const md_tg_quat_rot quatRot = {tgQuat};
-    if (CACHE == 2)
+    if constexpr (CACHE >= 4) {
+        float* data = reinterpret_cast<float*>(tgPos);
+        if constexpr (CACHE == 7)
+            return md_force_on(p, P, md_shared_coords{data, P.Ntot, base}, harmonicCount, harmonic,
+                               longCount, longList, latCount, latList, ljCount, ljList, extra,
+                               monType, gtp, onTubule, md_soa_pos{data, P.Ntot},
+                               md_soa_matrix_rot{data + 6 * P.Ntot, P.Ntot});
+        else if constexpr (CACHE == 6)
+            return md_force_on(p, P, md_shared_coords{data, P.Ntot, base}, harmonicCount, harmonic,
+                               longCount, longList, latCount, latList, ljCount, ljList, extra,
+                               monType, gtp, onTubule, md_soa_pos{data, P.Ntot},
+                               md_soa_euler_rot{data + 3 * P.Ntot, P.Ntot});
+        else
+            return md_force_on(p, P, md_shared_coords{data, P.Ntot, base}, harmonicCount, harmonic,
+                               longCount, longList, latCount, latList, ljCount, ljList, extra,
+                               monType, gtp, onTubule, md_soa_pos{data, P.Ntot},
+                               md_soa_quat_rot{data + 6 * P.Ntot, P.Ntot});
+    } else {
+        const md_euler_rot eulerRot = {r + base};
+        const md_tg_quat_rot quatRot = {tgQuat};
+        if constexpr (CACHE == 3) {
+            const float* data = reinterpret_cast<float*>(tgPos);
+            return md_force_on(p, P, r, harmonicCount, harmonic, longCount, longList, latCount,
+                               latList, ljCount, ljList, extra, monType, gtp, onTubule,
+                               md_soa_pos{data, P.Ntot},
+                               md_soa_quat_rot{data + 3 * P.Ntot, P.Ntot});
+        }
+        if constexpr (CACHE == 2)
+            return md_force_on(p, P, r, harmonicCount, harmonic, longCount, longList, latCount,
+                               latList, ljCount, ljList, extra, monType, gtp, onTubule, tgPos,
+                               quatRot);
+        if constexpr (CACHE == 1)
+            return md_force_on(p, P, r, harmonicCount, harmonic, longCount, longList, latCount,
+                               latList, ljCount, ljList, extra, monType, gtp, onTubule, tgPos,
+                               eulerRot);
         return md_force_on(p, P, r, harmonicCount, harmonic, longCount, longList, latCount, latList,
-                           ljCount, ljList, extra, monType, gtp, onTubule, tgPos, quatRot);
-    if (CACHE == 1)
-        return md_force_on(p, P, r, harmonicCount, harmonic, longCount, longList, latCount, latList,
-                           ljCount, ljList, extra, monType, gtp, onTubule, tgPos, eulerRot);
-    return md_force_on(p, P, r, harmonicCount, harmonic, longCount, longList, latCount, latList,
-                       ljCount, ljList, extra, monType, gtp, onTubule, r + base, eulerRot);
+                           ljCount, ljList, extra, monType, gtp, onTubule, r + base, eulerRot);
+    }
 }
 
-template <int CACHE, int OWN>
-__device__ __forceinline__ void run_steps(
-    const DeviceParams& P, const RunArgs& A, Coord* r, Coord* f, const int* harmonicCount,
+template <int CACHE, int OWN, typename CoordPtr>
+__device__ __forceinline__ void run_steps_body(
+    const DeviceParams& P, const RunArgs& A, CoordPtr r, Coord* f, const int* harmonicCount,
     const int* harmonic, int* longCount, int* longList, int* latCount, int* latList, int* ljCount,
     int* ljList, const md_u8* fixed, const md_u8* extra, const int* monType, int* gtp,
     const int* onTubule, const int* onTubulePrev, RngState* rng, RngState* hydroRng, Float4* ljRef,
@@ -49,12 +185,6 @@ __device__ __forceinline__ void run_steps(
     const int end = base + P.Ntot;
     const int total = P.Ntot * P.Ntr;
     Float4* tgQuat = tgPos + P.Ntot;
-
-    if (CACHE > 0) {
-        for (int p = base + tid; p < end; p += tpg)
-            cache_particle<CACHE>(tgPos, tgQuat, p - base, r[p]);
-        __syncthreads();
-    }
 
     // Register-resident state of the owned particles (OWN > 0).
     const int NO = OWN > 0 ? OWN : 1;
@@ -88,7 +218,10 @@ __device__ __forceinline__ void run_steps(
                 for (int p = base + tid; p < end; p += tpg) {
                     // The bond search of p reads only p's own LJ list: no barrier needed.
                     if (rebuildLJ) {
-                        if (CACHE > 0)
+                        if constexpr (CACHE >= 3)
+                            md_build_lj(p, P, r, ljCount, ljList, extra,
+                                        md_soa_pos{reinterpret_cast<float*>(tgPos), P.Ntot}, ljRef);
+                        else if constexpr (CACHE > 0)
                             md_build_lj(p, P, r, ljCount, ljList, extra, tgPos, ljRef);
                         else
                             md_build_lj(p, P, r, ljCount, ljList, extra, r + base, ljRef);
@@ -126,7 +259,7 @@ __device__ __forceinline__ void run_steps(
                 const int p = base + tid + o * tpg;
                 if (p < end) {
                     md_integrate_with(p, P, r, fo[o], fixed, extra, sx[o], sa[o]);
-                    if (CACHE > 0) cache_particle<CACHE>(tgPos, tgQuat, p - base, r[p]);
+                    if (CACHE > 0) cache_particle<CACHE>(tgPos, tgQuat, p - base, r[p], P.Ntot);
                     if (md_lj_moved(p, P, r, ljRef)) atomicExch(ljFlag + traj, 1);
                 }
             }
@@ -136,7 +269,7 @@ __device__ __forceinline__ void run_steps(
                 md_integrate_with(p, P, r, f[p], fixed, extra, s1, s2);
                 rng[p] = s1;
                 rng[p + total] = s2;
-                if (CACHE > 0) cache_particle<CACHE>(tgPos, tgQuat, p - base, r[p]);
+                if (CACHE > 0) cache_particle<CACHE>(tgPos, tgQuat, p - base, r[p], P.Ntot);
                 if (md_lj_moved(p, P, r, ljRef)) atomicExch(ljFlag + traj, 1);
             }
         }
@@ -156,4 +289,34 @@ __device__ __forceinline__ void run_steps(
             }
         }
     }
+}
+
+template <int CACHE, int OWN>
+__device__ __forceinline__ void run_steps(
+    const DeviceParams& P, const RunArgs& A, Coord* r, Coord* f, const int* harmonicCount,
+    const int* harmonic, int* longCount, int* longList, int* latCount, int* latList, int* ljCount,
+    int* ljList, const md_u8* fixed, const md_u8* extra, const int* monType, int* gtp,
+    const int* onTubule, const int* onTubulePrev, RngState* rng, RngState* hydroRng, Float4* ljRef,
+    int* ljFlag, Float4* tgPos, int tid, int traj, int tpg) {
+    const int base = traj * P.Ntot, end = base + P.Ntot;
+    Float4* tgQuat = tgPos + P.Ntot;
+    if (CACHE > 0) {
+        for (int p = base + tid; p < end; p += tpg)
+            cache_particle<CACHE>(tgPos, tgQuat, p - base, r[p], P.Ntot);
+        __syncthreads();
+    }
+
+#define STEP_BODY(R)                                                                               \
+    run_steps_body<CACHE, OWN>(P, A, R, f, harmonicCount, harmonic, longCount, longList, latCount, \
+                               latList, ljCount, ljList, fixed, extra, monType, gtp, onTubule,     \
+                               onTubulePrev, rng, hydroRng, ljRef, ljFlag, tgPos, tid, traj, tpg)
+    if constexpr (CACHE >= 5) {
+        const md_shared_coords cached{reinterpret_cast<float*>(tgPos), P.Ntot, base};
+        STEP_BODY(cached);
+        // The final integration barrier makes every cached coordinate visible here.
+        for (int p = base + tid; p < end; p += tpg) r[p] = cached[p];
+    } else {
+        STEP_BODY(r);
+    }
+#undef STEP_BODY
 }

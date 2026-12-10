@@ -44,7 +44,10 @@ mandatory after changing either option; stochastic trajectories eventually decor
 - Keep device buffers, neighbor/bond lists, and RNG states resident between output frames.
   Use an asynchronous CUDA stream and pinned host mirrors for host analysis and reservoir edits.
 - Advance up to 1,000 steps per kernel launch, with one independent block per trajectory.
-  Keep owned-particle RNG states in registers and cache coordinates/orientations in shared memory.
+  Keep owned-particle RNG states in registers. Keep all six coordinates/angles in packed shared
+  arrays throughout a batch, including bonded forces, neighbor searches, and integration;
+  write coordinates back to global memory once per batch. The paper input needs 24,336 bytes.
+  Resource checks fall back to smaller caches when a full trajectory will not fit.
 - Replace three live Euler derivative matrices with the equivalent torque projected onto the
   three Euler rotation axes. This reduces register pressure without changing the force field.
 - Use squared distances for the LJ force/cutoff; compute a square root only for regularization.
@@ -119,6 +122,27 @@ build/modal-venv/bin/python tools/modal/run_bench.py --mode tune \
     --config-file tools/modal/cases/sanitize.json
 ```
 
-Advanced controls are `MADDY_CUDA_MODE=fused|graph`, `MADDY_CUDA_CACHE=0|1|2`,
+Advanced controls are `MADDY_CUDA_MODE=fused|graph`, `MADDY_CUDA_CACHE=0..7`,
 `MADDY_CUDA_THREADS`, `MADDY_CUDA_WIDE`, and `MADDY_CUDA_GRAPH_THREADS`. Normal runs need none
 of them. CUDA device selection uses `MADDY_CUDA_DEVICE` (default 0).
+
+## Shared-state optimization follow-up
+
+The original cache=2 kernel cached positions and quaternions, but bonded forces still read
+coordinates and Euler angles from global memory and integration wrote global coordinates every
+step. Nsight Compute measured 75.60% of peak L2 throughput, despite a 99.96% L2 hit rate and
+only 0.20% DRAM throughput. This was L2-to-SM traffic, not a lack of device-memory capacity.
+The new default cache=6 keeps the complete coordinate state in shared memory across up to
+1,000 steps. Its measured L2 throughput is 37.46%, compute throughput rises from 44.68% to
+63.55%, and the profiled 1,000-step kernel falls from 12.471 ms to 9.002 ms. Profiling uses
+replayed kernels and is separate from the end-to-end timing comparison.
+
+The packed position/quaternion layout alone improved throughput by about 5%. Moving the
+complete state on-chip supplied most of the gain. Caching complete rotation matrices or
+quaternions on top of that gave no further gain on the paper workload; recomputing rotations
+from the shared angles uses only six floats per particle and was slightly faster.
+Advanced cache policies: 0 none; 1 positions; 2 positions/quaternions in padded records;
+3 packed positions/quaternions; 4 full shared force reads with global integration;
+5 full shared stepping with quaternions; 6 full shared stepping with Euler angles (default);
+7 full shared stepping with rotation matrices. The experimental policies remain available for
+reproducible A/B comparisons. See [the follow-up results](benchmarks/cuda_cache_results.md).

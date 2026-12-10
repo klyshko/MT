@@ -455,12 +455,19 @@ MD_INLINE int md_lj_slot(MD_CONSTANT const DeviceParams& P, int p, int k) {
 // Kernel bodies
 // ---------------------------------------------------------------------------------------------
 
+// Backends may supply an equivalent cached frame through argument-dependent lookup.
+// The default keeps the CPU/Metal Euler calculation unchanged.
+template <typename RotPtr>
+MD_INLINE Frame md_force_frame(Coord ri, RotPtr, int) {
+    return md_frame(ri.fi, ri.theta, ri.psi);
+}
+
 // Forces and torques on particle p. `pos` holds the positions (.x .y .z) and `rot` the rotation
 // matrices of p's trajectory, indexed by particle number within the trajectory, so the Metal
 // kernel can pass copies in fast threadgroup memory (CPU: the trajectory's Coord array and
 // md_euler_rot). Returns the generalized force (zero for reservoir particles).
-template <typename PosPtr, typename RotPtr>
-MD_INLINE Coord md_force_on(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE const Coord* r,
+template <typename PosPtr, typename RotPtr, typename CoordPtr>
+MD_INLINE Coord md_force_on(int p, MD_CONSTANT const DeviceParams& P, CoordPtr r,
                             MD_DEVICE const int* harmonicCount, MD_DEVICE const int* harmonic,
                             MD_DEVICE const int* longCount, MD_DEVICE const int* longList,
                             MD_DEVICE const int* latCount, MD_DEVICE const int* latList,
@@ -477,7 +484,7 @@ MD_INLINE Coord md_force_on(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE 
 
     const int base = traj * P.Ntot;
     const Coord ri = r[p];
-    const Frame Fi = md_frame(ri.fi, ri.theta, ri.psi);
+    const Frame Fi = md_force_frame(ri, rot, ind);
     GenForce acc;
     acc.x = acc.y = acc.z = acc.fi = acc.theta = acc.psi = 0.0f;
 
@@ -611,7 +618,8 @@ MD_INLINE Coord md_force_on(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE 
 
 // Rebuild longitudinal and lateral bond lists of particle p from the current geometry
 // (assembly mode). Capacity is enforced (the original wrote past the end on overflow).
-MD_INLINE void md_build_pairs(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE const Coord* r,
+template <typename CoordPtr>
+MD_INLINE void md_build_pairs(int p, MD_CONSTANT const DeviceParams& P, CoordPtr r,
                               MD_DEVICE const int* harmonic, MD_DEVICE int* longCount,
                               MD_DEVICE int* longList, MD_DEVICE int* latCount,
                               MD_DEVICE int* latList, MD_DEVICE const md_u8* extra,
@@ -680,8 +688,8 @@ MD_INLINE void md_build_pairs(int p, MD_CONSTANT const DeviceParams& P, MD_DEVIC
 }
 
 // Rebuild the excluded-volume (LJ) neighbour list of particle p (`pos` as in md_compute_force).
-template <typename PosPtr>
-MD_INLINE void md_build_lj(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE const Coord* r,
+template <typename PosPtr, typename CoordPtr>
+MD_INLINE void md_build_lj(int p, MD_CONSTANT const DeviceParams& P, CoordPtr r,
                            MD_DEVICE int* ljCount, MD_DEVICE int* ljList,
                            MD_DEVICE const md_u8* extra, PosPtr pos, MD_DEVICE Float4* ljRef) {
     const int i = p % P.Ntot;
@@ -714,7 +722,8 @@ MD_INLINE void md_build_lj(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE c
 // code rebuilt only every ljPairsUpdateFreq steps with a 15 nm list; a list of
 // MD_PAIR_SEARCH_RADIUS + MD_VERLET_SKIN with this check finds exactly the same interacting
 // pairs (in the same order) while scanning ~5x fewer neighbours.
-MD_INLINE bool md_lj_moved(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE const Coord* r,
+template <typename CoordPtr>
+MD_INLINE bool md_lj_moved(int p, MD_CONSTANT const DeviceParams& P, CoordPtr r,
                            MD_DEVICE const Float4* ljRef) {
     if (P.ljRebuildDisp2 < 0.0f) return false;
     const Coord c = r[p];
@@ -888,10 +897,10 @@ MD_INLINE void md_hydrolyse(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE 
 // Overdamped Langevin step of particle p with force fp, drawing noise from its two streams
 // sx (translation) and sa (rotation), which the caller keeps (in registers on the GPU).
 // Fixed and reservoir particles neither move nor draw random numbers.
-MD_INLINE void md_integrate_with(int p, MD_CONSTANT const DeviceParams& P, MD_DEVICE Coord* r,
-                                 Coord fp, MD_DEVICE const md_u8* fixed,
-                                 MD_DEVICE const md_u8* extra, MD_THREAD RngState& sx,
-                                 MD_THREAD RngState& sa) {
+template <typename CoordPtr>
+MD_INLINE void md_integrate_with(int p, MD_CONSTANT const DeviceParams& P, CoordPtr r, Coord fp,
+                                 MD_DEVICE const md_u8* fixed, MD_DEVICE const md_u8* extra,
+                                 MD_THREAD RngState& sx, MD_THREAD RngState& sa) {
     if (fixed[p % P.Ntot] || extra[p]) return;
     Coord ri = r[p];
     const Float4 gx = md_gaussian4(sx);

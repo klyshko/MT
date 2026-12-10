@@ -1,0 +1,56 @@
+[
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "5"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "6"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 8,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "7"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 188,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "5"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 188,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "6"
+    }
+  },
+  {
+    "example": "disassembly_paper",
+    "replicas": 188,
+    "steps": 1000000,
+    "stride": 250000,
+    "env": {
+      "MADDY_CUDA_CACHE": "7"
+    }
+  }
+]

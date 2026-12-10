@@ -26,7 +26,9 @@ RATES = {
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--mode", choices=["validate", "tune", "all", "release"], default="validate"
+        "--mode",
+        choices=["validate", "tune", "all", "release", "cache"],
+        default="validate",
     )
     parser.add_argument("--config-file", default="")
     parser.add_argument("--gpu", choices=list(RATES), default="RTX-PRO-6000")
@@ -56,7 +58,7 @@ def main():
         ledger.write_text(
             json.dumps({"initial_metered_cost": initial}, indent=2) + "\n"
         )
-    calls = 3 if args.mode == "all" else 2 if args.mode == "release" else 1
+    calls = 3 if args.mode == "all" else 2 if args.mode in ("release", "cache") else 1
     ceiling = calls * (900 + 120 + 2) * (RATES[args.gpu] + 0.00004) + 1.0
     used = max(0, current - initial)
     if used + ceiling > args.budget_usd:

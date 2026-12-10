@@ -306,6 +306,12 @@ def main(mode: str = "validate", config_file: str = ""):
     folder = ROOT / "build/modal_results"
     folder.mkdir(parents=True, exist_ok=True)
     plan = [(mode, configs)]
+    if mode == "cache":
+        cases = ROOT / "tools/modal/cases"
+        plan = [
+            ("validate", json.loads((cases / "round2_validate.json").read_text())),
+            ("tune", json.loads((cases / "round2_cache.json").read_text())),
+        ]
     if mode == "release":
         cases = ROOT / "tools/modal/cases"
         plan = [

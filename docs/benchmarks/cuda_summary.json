@@ -20,21 +20,29 @@
       "requested_resources_hourly_usd": 0.866568,
       "estimated_usd_per_billion_replica_steps": 0.0728868785430715,
       "source_report": "raw/20261210_112347_914018_L4_tune.json",
+      "source_snapshot": "maddy-cuda-c3ba24bfbcf4e26c",
+      "kernel": [
+        "CUDA kernel: cache=2 own=1 threads=1024 registers=64 shared=32448 bytes wide=0"
+      ],
       "cuda_architectures": "89;90 (Hopper PTX fallback on Blackwell)"
     },
     {
       "gpu": "L40S",
       "replicas": 142,
       "runs": 3,
-      "median_steps_per_second": 73507.9,
-      "median_replica_steps_per_second": 10438121.799999999,
-      "min_replica_steps_per_second": 10349158.799999999,
-      "max_replica_steps_per_second": 10519487.799999999,
+      "median_steps_per_second": 114146.0,
+      "median_replica_steps_per_second": 16208732.0,
+      "min_replica_steps_per_second": 16060867.4,
+      "max_replica_steps_per_second": 16389512.200000001,
       "gpu_hourly_usd": 1.99,
       "requested_resources_hourly_usd": 2.116568,
-      "estimated_usd_per_billion_replica_steps": 0.056325799489670224,
-      "source_report": "raw/20261210_111920_315957_L40S_tune.json",
-      "cuda_architectures": "89;90 (Hopper PTX fallback on Blackwell)"
+      "estimated_usd_per_billion_replica_steps": 0.0362727667750664,
+      "source_report": "raw/20261210_122219_160211_L40S_tune.json",
+      "source_snapshot": "maddy-cuda-98c9deacfde4b972",
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=63 shared=24336 bytes wide=0"
+      ],
+      "cuda_architectures": "89"
     },
     {
       "gpu": "H100",
@@ -48,6 +56,10 @@
       "requested_resources_hourly_usd": 4.416568,
       "estimated_usd_per_billion_replica_steps": 0.10713009064698582,
       "source_report": "raw/20261210_112325_301725_H100_tune.json",
+      "source_snapshot": "maddy-cuda-c3ba24bfbcf4e26c",
+      "kernel": [
+        "CUDA kernel: cache=2 own=1 threads=1024 registers=64 shared=32448 bytes wide=0"
+      ],
       "cuda_architectures": "89;90 (Hopper PTX fallback on Blackwell)"
     },
     {
@@ -62,34 +74,43 @@
       "requested_resources_hourly_usd": 7.616568,
       "estimated_usd_per_billion_replica_steps": 0.16891199972067727,
       "source_report": "raw/20261210_112328_635787_B200_tune.json",
+      "source_snapshot": "maddy-cuda-c3ba24bfbcf4e26c",
+      "kernel": [
+        "CUDA kernel: cache=2 own=1 threads=1024 registers=64 shared=32448 bytes wide=0"
+      ],
       "cuda_architectures": "89;90 (Hopper PTX fallback on Blackwell)"
     },
     {
       "gpu": "RTX-PRO-6000",
       "replicas": 188,
       "runs": 3,
-      "median_steps_per_second": 82171.7,
-      "median_replica_steps_per_second": 15448279.6,
-      "min_replica_steps_per_second": 15390432.0,
-      "max_replica_steps_per_second": 15516580.0,
+      "median_steps_per_second": 114080.2,
+      "median_replica_steps_per_second": 21447077.599999998,
+      "min_replica_steps_per_second": 21446720.400000002,
+      "max_replica_steps_per_second": 21470314.400000002,
       "gpu_hourly_usd": 3.39,
       "requested_resources_hourly_usd": 3.516568,
-      "estimated_usd_per_billion_replica_steps": 0.06323192418425962,
-      "source_report": "raw/20261210_114325_905549_RTX-PRO-6000_tune.json",
+      "estimated_usd_per_billion_replica_steps": 0.04554580641068061,
+      "source_report": "raw/20261210_122339_735105_RTX-PRO-6000_tune.json",
+      "source_snapshot": "maddy-cuda-da03290ab580d0f6",
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0"
+      ],
       "cuda_architectures": "90-virtual"
     }
   ],
   "validation": {
     "cases": 18,
     "max_position_error_nm": 0.00018310546875,
-    "max_angle_error_rad": 2.4437904357910156e-05,
+    "max_angle_error_rad": 2.0503997802734375e-05,
     "nucleotide_states_exact": true,
     "energy_comparison_passed": true,
-    "source_report": "raw/20261210_114208_956022_RTX-PRO-6000_validate.json"
+    "source_report": "raw/20261210_122018_479655_RTX-PRO-6000_validate.json"
   },
   "sanitizers": [
     {
       "mode": "fused",
+      "size": "78_flare4",
       "tool": "memcheck",
       "summary": [
         "========= ERROR SUMMARY: 0 errors"
@@ -97,6 +118,7 @@
     },
     {
       "mode": "fused",
+      "size": "78_flare4",
       "tool": "racecheck",
       "summary": [
         "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
@@ -104,6 +126,7 @@
     },
     {
       "mode": "fused",
+      "size": "78_flare4",
       "tool": "synccheck",
       "summary": [
         "========= ERROR SUMMARY: 0 errors"
@@ -111,6 +134,7 @@
     },
     {
       "mode": "graph",
+      "size": "78_flare4",
       "tool": "memcheck",
       "summary": [
         "========= ERROR SUMMARY: 0 errors"
@@ -118,6 +142,7 @@
     },
     {
       "mode": "graph",
+      "size": "78_flare4",
       "tool": "racecheck",
       "summary": [
         "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
@@ -125,6 +150,31 @@
     },
     {
       "mode": "graph",
+      "size": "78_flare4",
+      "tool": "synccheck",
+      "summary": [
+        "========= ERROR SUMMARY: 0 errors"
+      ]
+    },
+    {
+      "mode": "fused",
+      "size": "120",
+      "tool": "memcheck",
+      "summary": [
+        "========= ERROR SUMMARY: 0 errors"
+      ]
+    },
+    {
+      "mode": "fused",
+      "size": "120",
+      "tool": "racecheck",
+      "summary": [
+        "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+      ]
+    },
+    {
+      "mode": "fused",
+      "size": "120",
       "tool": "synccheck",
       "summary": [
         "========= ERROR SUMMARY: 0 errors"
@@ -133,9 +183,9 @@
   ],
   "source_sha256": {
     "CMakeLists.txt": "fbc0ed1ca9c7f7380ca3d53b67452d7508979f5fa3b4db69f59a8cd79e5bcd5e",
-    "src/backend/cuda/cuda_backend.cu": "f0ff1bfd9b52b70e63aa1327bb600db85beb620de1e782076d6071df6768dfd0",
-    "src/backend/cuda/run_steps.cuh": "92797126759f5c99c2bccf19a4a5c14942769a04b1aa1c89278cf528bf2ebd3b",
-    "src/physics/maddy_physics.h": "2e538d5034d53c7f390393e3fe3123a9043d5fc2511bab591beb7ed999e9979b"
+    "src/backend/cuda/cuda_backend.cu": "78cde821e0b8790c0032273437cb1145eee04a866a5a85292974cd3a7d5084f9",
+    "src/backend/cuda/run_steps.cuh": "ee40ebeccb35b332ea319ca44e09d9151e0dffb50cea969936f5e1de837e1ea6",
+    "src/physics/maddy_physics.h": "98782181edb84c303ff9eeea36544c6086f622613e8bb89f69fcdc506cad50dc"
   },
   "notes": [
     "Best tested for this workload, not a universal optimality claim.",
