@@ -1,0 +1,500 @@
+{
+  "gpu_requested": "RTX-PRO-6000",
+  "cuda_architectures": "90-virtual",
+  "nvidia_smi": "Fri Dec 11 01:53:57 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA RTX PRO 6000 Blac...    On  |   00000000:B5:00.0 Off |                    0 |\n| N/A   26C    P0             88W /  600W |       5MiB /  97887MiB |      2%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n",
+  "mode": "validate",
+  "elapsed_seconds": 12.279182905,
+  "results": [
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 4,
+        "steps": 2111,
+        "stride": 1043,
+        "overrides": [],
+        "expected_paper_kernel": true,
+        "reference_cuda_env": {
+          "MADDY_CUDA_PAPER": "0"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 0.4058620650000009,
+      "steps_per_second": 88055.9,
+      "replica_steps_per_second": 352223.6,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0 paper=1"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 7.74,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "reference_backend": "cuda",
+      "reference_kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0 paper=0"
+      ],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 0.000244140625,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 2.777576446533203e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 0.000274658203125,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 4.0411949157714844e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 2,
+          "field": "dcd",
+          "max_error": 0.00018310546875,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 2,
+          "field": "dcd_ang",
+          "max_error": 3.349781036376953e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 3,
+          "field": "dcd",
+          "max_error": 0.00018310546875,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 3,
+          "field": "dcd_ang",
+          "max_error": 2.849102020263672e-05,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 4,
+        "steps": 301,
+        "stride": 13,
+        "overrides": [
+          "output_energy=yes"
+        ],
+        "expected_paper_kernel": true,
+        "reference_cuda_env": {
+          "MADDY_CUDA_PAPER": "0"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 0.37950948900000014,
+      "steps_per_second": 7893.6,
+      "replica_steps_per_second": 31574.4,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0 paper=1"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 13.95,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "reference_backend": "cuda",
+      "reference_kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0 paper=0"
+      ],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 5.9604644775390625e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 9.179115295410156e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 2,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 2,
+          "field": "dcd_ang",
+          "max_error": 9.775161743164062e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 3,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 3,
+          "field": "dcd_ang",
+          "max_error": 1.3947486877441406e-05,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 4,
+        "steps": 311,
+        "stride": 17,
+        "overrides": [
+          "hydrolysis=no"
+        ],
+        "expected_paper_kernel": true,
+        "reference_cuda_env": {
+          "MADDY_CUDA_PAPER": "0"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 0.336671170999999,
+      "steps_per_second": 14156.3,
+      "replica_steps_per_second": 56625.2,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0 paper=1"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 11.73,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "reference_backend": "cuda",
+      "reference_kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0 paper=0"
+      ],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 9.059906005859375e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 1.049041748046875e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 2,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 2,
+          "field": "dcd_ang",
+          "max_error": 1.5139579772949219e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 3,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 3,
+          "field": "dcd_ang",
+          "max_error": 1.1444091796875e-05,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 4,
+        "steps": 309,
+        "stride": 19,
+        "overrides": [
+          "LJPairsCutoff=6.5"
+        ],
+        "expected_paper_kernel": true,
+        "reference_cuda_env": {
+          "MADDY_CUDA_PAPER": "0"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 0.3455026570000008,
+      "steps_per_second": 8668.3,
+      "replica_steps_per_second": 34673.2,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0 paper=1"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 41.36,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "reference_backend": "cuda",
+      "reference_kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0 paper=0"
+      ],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 6.318092346191406e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 6.103515625e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 9.298324584960938e-06,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 2,
+          "field": "dcd",
+          "max_error": 3.0517578125e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 2,
+          "field": "dcd_ang",
+          "max_error": 1.0251998901367188e-05,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 3,
+          "field": "dcd",
+          "max_error": 9.1552734375e-05,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 3,
+          "field": "dcd_ang",
+          "max_error": 1.4424324035644531e-05,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 4,
+        "steps": 331,
+        "stride": 23,
+        "overrides": [
+          "repulsive_walls=yes"
+        ],
+        "expected_paper_kernel": false,
+        "reference_cuda_env": {
+          "MADDY_CUDA_PAPER": "0"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 0.3397903729999996,
+      "steps_per_second": 12951.3,
+      "replica_steps_per_second": 51805.2,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0 paper=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 13.02,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "reference_backend": "cuda",
+      "reference_kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0 paper=0"
+      ],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 0,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 0,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 0,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 0,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 2,
+          "field": "dcd",
+          "max_error": 0,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 2,
+          "field": "dcd_ang",
+          "max_error": 0,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 3,
+          "field": "dcd",
+          "max_error": 0,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 3,
+          "field": "dcd_ang",
+          "max_error": 0,
+          "tolerance": 0.0002
+        }
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 4,
+        "steps": 301,
+        "stride": 13,
+        "overrides": [
+          "a_barr_long=3.4"
+        ],
+        "expected_paper_kernel": false,
+        "reference_cuda_env": {
+          "MADDY_CUDA_PAPER": "0"
+        }
+      },
+      "backend": "cuda",
+      "process_seconds": 0.3477883310000003,
+      "steps_per_second": 7694.4,
+      "replica_steps_per_second": 30777.6,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0 paper=0"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 16.66,
+      "finite_trajectories": true,
+      "sanitizer_summary": [],
+      "reference_backend": "cuda",
+      "reference_kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0 paper=0"
+      ],
+      "validation": [
+        {
+          "replica": 0,
+          "field": "dcd",
+          "max_error": 0,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 0,
+          "field": "dcd_ang",
+          "max_error": 0,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 1,
+          "field": "dcd",
+          "max_error": 0,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 1,
+          "field": "dcd_ang",
+          "max_error": 0,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 2,
+          "field": "dcd",
+          "max_error": 0,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 2,
+          "field": "dcd_ang",
+          "max_error": 0,
+          "tolerance": 0.0002
+        },
+        {
+          "replica": 3,
+          "field": "dcd",
+          "max_error": 0,
+          "tolerance": 0.002
+        },
+        {
+          "replica": 3,
+          "field": "dcd_ang",
+          "max_error": 0,
+          "tolerance": 0.0002
+        }
+      ]
+    }
+  ],
+  "source_snapshot": "maddy-cuda-1b46534e02f04dc8"
+}

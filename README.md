@@ -14,6 +14,10 @@ RTX PRO 6000 Blackwell**. Use **142 replicas on L40S** for slightly lower cost p
 See [CUDA build instructions, measured results, and Modal workflow](docs/cuda-performance.md).
 The CUDA preset is `examples/disassembly_cuda/`.
 
+On the paper workload, `5e2b195` reached **127,760 steps/s per replica with 188 replicas**
+(24.02 million replica-steps/s), **12.0% above the previous CUDA kernel** in a matched test.
+[Measurements and reproduction instructions](docs/benchmarks/cuda_paper_kernel.md).
+
 ## CUDA improvements relative to master
 
 Measured December 10, 2026 on one RTX PRO 6000 Blackwell allocation: **64 replicas ×

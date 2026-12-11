@@ -1,0 +1,91 @@
+{
+  "gpu_requested": "RTX-PRO-6000",
+  "cuda_architectures": "90-virtual",
+  "nvidia_smi": "Fri Dec 11 01:53:53 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA RTX PRO 6000 Blac...    On  |   00000000:01:00.0 Off |                    0 |\n| N/A   40C    P0            100W /  600W |      13MiB /  97887MiB |      4%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n",
+  "mode": "tune",
+  "elapsed_seconds": 9.341507249,
+  "results": [
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 2,
+        "steps": 23,
+        "stride": 11,
+        "env": {
+          "MADDY_CUDA_MODE": "fused"
+        },
+        "sanitize": "memcheck"
+      },
+      "backend": "cuda",
+      "process_seconds": 5.050559001,
+      "steps_per_second": 938.3,
+      "replica_steps_per_second": 1876.6,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0 paper=1"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 949.46,
+      "finite_trajectories": true,
+      "sanitizer_summary": [
+        "========= ERROR SUMMARY: 0 errors"
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 2,
+        "steps": 23,
+        "stride": 11,
+        "env": {
+          "MADDY_CUDA_MODE": "fused"
+        },
+        "sanitize": "racecheck"
+      },
+      "backend": "cuda",
+      "process_seconds": 3.686191934000001,
+      "steps_per_second": 7.2,
+      "replica_steps_per_second": 14.4,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0 paper=1"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 139073.71,
+      "finite_trajectories": true,
+      "sanitizer_summary": [
+        "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+      ]
+    },
+    {
+      "config": {
+        "example": "disassembly_paper",
+        "replicas": 2,
+        "steps": 23,
+        "stride": 11,
+        "env": {
+          "MADDY_CUDA_MODE": "fused"
+        },
+        "sanitize": "synccheck"
+      },
+      "backend": "cuda",
+      "process_seconds": 0.5521805789999998,
+      "steps_per_second": 5324.3,
+      "replica_steps_per_second": 10648.6,
+      "kernel": [
+        "CUDA kernel: cache=6 own=1 threads=1024 registers=64 shared=24336 bytes wide=0 paper=1"
+      ],
+      "device": [
+        "CUDA device: NVIDIA RTX PRO 6000 Blackwell Server Edition (188 SMs, compute 12.0)"
+      ],
+      "gpu_us_per_step": 80.26,
+      "finite_trajectories": true,
+      "sanitizer_summary": [
+        "========= ERROR SUMMARY: 0 errors"
+      ]
+    }
+  ],
+  "source_snapshot": "maddy-cuda-1b46534e02f04dc8"
+}
