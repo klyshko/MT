@@ -1,0 +1,164 @@
+{
+  "gpu": "Apple M1",
+  "parent": "a1a5c32",
+  "replicas": 8,
+  "seed": 1234567,
+  "run_steps": 150000,
+  "cumulative_at_steps": [
+    25000,
+    50000,
+    75000,
+    100000,
+    125000
+  ],
+  "timed_interval": [
+    25000,
+    125000
+  ],
+  "runs": [
+    {
+      "beads": 1014,
+      "layout": "original",
+      "cumulative_steps_per_second": [
+        30573.4,
+        31080.5,
+        31244.9,
+        31942.9,
+        32216.3
+      ],
+      "timed_steps_per_second": 32655.0
+    },
+    {
+      "beads": 1014,
+      "layout": "packed",
+      "cumulative_steps_per_second": [
+        34632.6,
+        33546.2,
+        33534.2,
+        33943.6,
+        34103.4
+      ],
+      "timed_steps_per_second": 33973.6
+    },
+    {
+      "beads": 1014,
+      "layout": "packed",
+      "cumulative_steps_per_second": [
+        33361.3,
+        34229.3,
+        34421.0,
+        33722.4,
+        33777.5
+      ],
+      "timed_steps_per_second": 33883.2
+    },
+    {
+      "beads": 1014,
+      "layout": "original",
+      "cumulative_steps_per_second": [
+        32077.7,
+        32004.0,
+        31877.7,
+        31929.3,
+        31852.5
+      ],
+      "timed_steps_per_second": 31796.7
+    },
+    {
+      "beads": 1014,
+      "layout": "original",
+      "cumulative_steps_per_second": [
+        31636.7,
+        31631.5,
+        31633.6,
+        31613.2,
+        31783.3
+      ],
+      "timed_steps_per_second": 31820.2
+    },
+    {
+      "beads": 1014,
+      "layout": "packed",
+      "cumulative_steps_per_second": [
+        30785.2,
+        30958.9,
+        31179.8,
+        31271.5,
+        31242.1
+      ],
+      "timed_steps_per_second": 31358.5
+    },
+    {
+      "beads": 1040,
+      "layout": "original",
+      "cumulative_steps_per_second": [
+        28581.8,
+        29572.2,
+        29979.0,
+        29594.7,
+        29786.5
+      ],
+      "timed_steps_per_second": 30103.7
+    },
+    {
+      "beads": 1040,
+      "layout": "packed",
+      "cumulative_steps_per_second": [
+        31058.8,
+        30923.7,
+        30386.0,
+        29826.7,
+        29656.3
+      ],
+      "timed_steps_per_second": 29325.2
+    },
+    {
+      "beads": 1040,
+      "layout": "packed",
+      "cumulative_steps_per_second": [
+        28591.6,
+        29093.2,
+        28707.1,
+        29002.3,
+        29337.6
+      ],
+      "timed_steps_per_second": 29530.2
+    },
+    {
+      "beads": 1040,
+      "layout": "original",
+      "cumulative_steps_per_second": [
+        30749.5,
+        30947.8,
+        30962.2,
+        30826.4,
+        30815.5
+      ],
+      "timed_steps_per_second": 30832.0
+    },
+    {
+      "beads": 1040,
+      "layout": "original",
+      "cumulative_steps_per_second": [
+        30852.1,
+        30831.9,
+        30930.0,
+        30741.6,
+        30683.6
+      ],
+      "timed_steps_per_second": 30641.8
+    },
+    {
+      "beads": 1040,
+      "layout": "packed",
+      "cumulative_steps_per_second": [
+        27643.0,
+        27492.0,
+        27234.6,
+        28163.2,
+        28645.7
+      ],
+      "timed_steps_per_second": 28907.8
+    }
+  ]
+}

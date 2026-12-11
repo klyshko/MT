@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="421" viewBox="0 0 880 421" role="img" aria-labelledby="title desc"><title id="title">Metal batching on Apple M4</title><desc id="desc">For each bead count, speedup divides batched by unbatched steps per second on the same GPU with ten replicas.</desc><rect width="880" height="421" rx="24" fill="#f5f7fa"/><g font-family="-apple-system,BlinkMacSystemFont,Helvetica Neue,Helvetica,Arial,sans-serif">
+<text x="40" y="53" font-size="32" font-weight="700" fill="#243346" text-anchor="start">Metal batching on Apple M4</text>
+<text x="41" y="82" font-size="17" font-weight="450" fill="#566679" text-anchor="start">10 disassembly replicas  ·  matched bead counts  ·  speedup over the initial Metal port</text>
+<rect x="24" y="104" width="832" height="287" rx="16" fill="white"/>
+<text x="50" y="141" font-size="21" font-weight="650" fill="#243346" text-anchor="start">Speedup by system size</text>
+<text x="50" y="165" font-size="15" font-weight="400" fill="#566679" text-anchor="start">Per-replica simulation rate   /   linear scale, 0–18×</text>
+<text x="50" y="206" font-size="15" font-weight="450" fill="#243346" text-anchor="start">520 beads</text>
+<rect x="297" y="194" width="425" height="13" rx="6.5" fill="#edf1f6"/>
+<rect x="297" y="194" width="289.12" height="13" rx="6.50" fill="#0071e3"/>
+<text x="823" y="206" font-size="17" font-weight="650" fill="#243346" text-anchor="end">≈12.2×</text>
+<text x="50" y="245" font-size="15" font-weight="450" fill="#243346" text-anchor="start">910 beads</text>
+<rect x="297" y="233" width="425" height="13" rx="6.5" fill="#edf1f6"/>
+<rect x="297" y="233" width="361.32" height="13" rx="6.50" fill="#0071e3"/>
+<text x="823" y="245" font-size="17" font-weight="650" fill="#243346" text-anchor="end">≈15.3×</text>
+<text x="50" y="284" font-size="15" font-weight="450" fill="#243346" text-anchor="start">1,040 beads</text>
+<rect x="297" y="272" width="425" height="13" rx="6.5" fill="#edf1f6"/>
+<rect x="297" y="272" width="341.52" height="13" rx="6.50" fill="#0071e3"/>
+<text x="823" y="284" font-size="17" font-weight="650" fill="#243346" text-anchor="end">≈14.5×</text>
+<text x="50" y="323" font-size="15" font-weight="450" fill="#243346" text-anchor="start">1,300 beads</text>
+<rect x="297" y="311" width="425" height="13" rx="6.5" fill="#edf1f6"/>
+<rect x="297" y="311" width="402.03" height="13" rx="6.50" fill="#0071e3"/>
+<text x="823" y="323" font-size="17" font-weight="650" fill="#243346" text-anchor="end">≈17.0×</text>
+<text x="50" y="362" font-size="15" font-weight="450" fill="#243346" text-anchor="start">1,560 beads</text>
+<rect x="297" y="350" width="425" height="13" rx="6.5" fill="#edf1f6"/>
+<rect x="297" y="350" width="393.52" height="13" rx="6.50" fill="#0071e3"/>
+<text x="823" y="362" font-size="17" font-weight="650" fill="#243346" text-anchor="end">≈16.7×</text>
+</g></svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="535" viewBox="0 0 880 535" role="img" aria-labelledby="title desc"><title id="title">CUDA optimization history</title><desc id="desc">Two matched protocols on the RTX PRO 6000. Each panel has its own linear speedup scale.</desc><rect width="880" height="535" rx="24" fill="#f5f7fa"/><g font-family="-apple-system,BlinkMacSystemFont,Helvetica Neue,Helvetica,Arial,sans-serif">
+<text x="40" y="53" font-size="32" font-weight="700" fill="#243346" text-anchor="start">CUDA optimization history</text>
+<text x="41" y="82" font-size="17" font-weight="450" fill="#566679" text-anchor="start">NVIDIA RTX PRO 6000 Blackwell Server Edition  ·  1,014 beads per replica</text>
+<rect x="24" y="104" width="832" height="209" rx="16" fill="white"/>
+<text x="50" y="139" font-size="21" font-weight="650" fill="#243346" text-anchor="start">64 replicas · original CUDA baseline</text>
+<text x="50" y="164" font-size="15" font-weight="400" fill="#566679" text-anchor="start">10,000 steps per run   /   output every 2,000 steps   /   linear scale, 0–420×</text>
+<text x="50" y="203" font-size="15" font-weight="450" fill="#243346" text-anchor="start">Original CUDA</text>
+<rect x="297" y="191" width="425" height="13" rx="6.5" fill="#edf1f6"/>
+<rect x="297" y="191" width="1.01" height="13" rx="0.51" fill="#8795a7"/>
+<text x="823" y="203" font-size="17" font-weight="650" fill="#243346" text-anchor="end">1.00×</text>
+<text x="50" y="245" font-size="15" font-weight="450" fill="#243346" text-anchor="start">Batched GPU stepping</text>
+<rect x="297" y="233" width="425" height="13" rx="6.5" fill="#edf1f6"/>
+<rect x="297" y="233" width="348.58" height="13" rx="6.50" fill="#51a8ed"/>
+<text x="823" y="245" font-size="17" font-weight="650" fill="#243346" text-anchor="end">344.48×</text>
+<text x="50" y="287" font-size="15" font-weight="450" fill="#243346" text-anchor="start">On-chip trajectory state</text>
+<rect x="297" y="275" width="425" height="13" rx="6.5" fill="#edf1f6"/>
+<rect x="297" y="275" width="418.26" height="13" rx="6.50" fill="#0071e3"/>
+<text x="823" y="287" font-size="17" font-weight="650" fill="#243346" text-anchor="end">413.34×</text>
+<rect x="24" y="328" width="832" height="177" rx="16" fill="white"/>
+<text x="50" y="363" font-size="21" font-weight="650" fill="#243346" text-anchor="start">188 replicas · gain over each preceding kernel</text>
+<text x="50" y="388" font-size="15" font-weight="400" fill="#566679" text-anchor="start">2 million steps per run   /   output every 250,000 steps   /   linear scale, 0–1.5×</text>
+<text x="50" y="431" font-size="15" font-weight="450" fill="#243346" text-anchor="start">On-chip trajectory state</text>
+<rect x="297" y="419" width="425" height="13" rx="6.5" fill="#edf1f6"/>
+<rect x="297" y="419" width="389.92" height="13" rx="6.50" fill="#0071e3"/>
+<text x="823" y="431" font-size="17" font-weight="650" fill="#243346" text-anchor="end">1.376×</text>
+<text x="50" y="475" font-size="15" font-weight="450" fill="#243346" text-anchor="start">Specialized neighbor search</text>
+<rect x="297" y="463" width="425" height="13" rx="6.5" fill="#edf1f6"/>
+<rect x="297" y="463" width="317.27" height="13" rx="6.50" fill="#00857b"/>
+<text x="823" y="475" font-size="17" font-weight="650" fill="#243346" text-anchor="end">1.120×</text>
+</g></svg>

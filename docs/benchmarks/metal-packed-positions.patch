@@ -1,0 +1,48 @@
+--- a/src/backend/metal/maddy_kernels.metal
++++ b/src/backend/metal/maddy_kernels.metal
+@@ -25,8 +25,8 @@
+ };
+
+ template <int CACHE>
+-inline void cache_particle(threadgroup float4* tgPos, threadgroup float4* tgQuat, int i, Coord c) {
+-    if (CACHE >= 1) tgPos[i] = float4(c.x, c.y, c.z, 0.0f);
++inline void cache_particle(threadgroup packed_float3* tgPos, threadgroup float4* tgQuat, int i, Coord c) {
++    if (CACHE >= 1) tgPos[i] = packed_float3(c.x, c.y, c.z);
+     if (CACHE >= 2) {
+         const Float4 q = md_quat_from_euler(c.fi, c.theta, c.psi);
+         tgQuat[i] = float4(q.x, q.y, q.z, q.w);
+@@ -41,7 +41,7 @@
+                       device const int* ljCount, device const int* ljList,
+                       device const uchar* extra, device const int* monType,
+                       device const int* gtp, device const int* onTubule,
+-                      threadgroup float4* tgPos, threadgroup float4* tgQuat) {
++                      threadgroup packed_float3* tgPos, threadgroup float4* tgQuat) {
+     const md_euler_rot eulerRot = {r + base};
+     const md_tg_quat_rot quatRot = {tgQuat};
+     if (CACHE == 2)
+@@ -65,11 +65,12 @@
+                       device const int* monType, device int* gtp, device const int* onTubule,
+                       device const int* onTubulePrev, device RngState* rng,
+                       device RngState* hydroRng, device Float4* ljRef, device int* ljFlag,
+-                      threadgroup float4* tgPos, int tid, int traj, int tpg) {
++                      threadgroup float4* storage, int tid, int traj, int tpg) {
+     const int base = traj * P.Ntot;
+     const int end = base + P.Ntot;
+     const int total = P.Ntot * P.Ntr;
+-    threadgroup float4* tgQuat = tgPos + P.Ntot;
++    threadgroup float4* tgQuat = storage;
++    threadgroup packed_float3* tgPos = reinterpret_cast<threadgroup packed_float3*>(storage + (CACHE == 2 ? P.Ntot : 0));
+
+     if (CACHE > 0) {
+         for (int p = base + tid; p < end; p += tpg) cache_particle<CACHE>(tgPos, tgQuat, p - base, r[p]);
+--- a/src/backend/metal/metal_backend.mm
++++ b/src/backend/metal/metal_backend.mm
+@@ -160,7 +160,7 @@
+             const NSUInteger maxThreads = v.ps.maxTotalThreadsPerThreadgroup / 32 * 32;
+             RunConfig c;
+             c.ps = v.ps;
+-            c.tgBytes = v.cache == 0 ? 16 : (n * 16 * v.cache + 15) / 16 * 16;
++            c.tgBytes = v.cache == 0 ? 16 : (n * (v.cache == 2 ? 28 : 12) + 15) / 16 * 16;
+             if (c.tgBytes > device_.maxThreadgroupMemoryLength) continue;
+             if (v.own > 0) {
+                 c.threads = ((n + v.own - 1) / v.own + 31) / 32 * 32;

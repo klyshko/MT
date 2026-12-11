@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use MADDY, please cite the research article below."
+title: "MADDY: Microtubule Assembly and Disassembly DYnamics"
+type: software
+authors:
+  - name: "MADDY contributors"
+repository-code: "https://github.com/klyshko/MT"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Microtubule assembly and disassembly dynamics model: Exploring dynamic instability and identifying features of Microtubules’ Growth, Catastrophe, Shortening, and Rescue"
+  authors:
+    - family-names: Kliuchnikov
+      given-names: Evgenii
+    - family-names: Klyshko
+      given-names: Eugene
+    - family-names: Kelly
+      given-names: Maria S.
+    - family-names: Zhmurov
+      given-names: Artem
+    - family-names: Dima
+      given-names: Ruxandra I.
+    - family-names: Marx
+      given-names: Kenneth A.
+    - family-names: Barsegov
+      given-names: Valeri
+  journal: "Computational and Structural Biotechnology Journal"
+  year: 2022
+  volume: 20
+  start: 953
+  end: 974
+  doi: "10.1016/j.csbj.2022.01.028"
