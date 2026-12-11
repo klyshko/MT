@@ -1,205 +1,73 @@
-# MADDY - Microtubule Assembly and Disassembly DYnamics
+# MADDY · Microtubule Assembly and Disassembly DYnamics
 
-Langevin dynamics of coarse-grained tubulin (one bead per monomer, 6 degrees of freedom each),
-reproducing microtubule growth, catastrophe, shortening and rescue.
-Paper: Kliuchnikov, Klyshko et al., *CSBJ* 2022, [doi:10.1016/j.csbj.2022.01.028](https://doi.org/10.1016/j.csbj.2022.01.028).
+MADDY simulates a microtubule at single-monomer resolution. Follow a growing tip as it incorporates dimers, watch protofilaments peel away during shortening, or measure when a shrinking lattice returns to growth. The C++ simulator integrates three-dimensional Langevin dynamics with an Apple Metal backend and a CPU reference implementation.
 
-![](ring.gif)
+![Animation of a microtubule simulation from the original MADDY repository](ring.gif)
 
-This branch (`metal-port`) runs on **Apple silicon GPUs via Metal**, with a CPU reference
-backend for any platform. The original CUDA version is on `master`.
+[Research paper](https://doi.org/10.1016/j.csbj.2022.01.028) · [Run a simulation](#run-a-simulation) · [Examples](#choose-an-experiment) · [Metal benchmarks](#metal-performance) · [Citation](#citation)
 
-## Build
+## From the paper
 
-macOS (Xcode Command Line Tools are enough):
+**Abstract in brief.** What distinguishes a growing microtubule tip from one about to undergo catastrophe? The authors represented each αβ-tubulin dimer as two interacting beads and calibrated the model against measured growth and shortening rates and the force that peeling protofilaments exert on the Dam1 complex. They then used simulated trajectories and machine learning to distinguish growth, catastrophe, shortening and rescue. Microtubule length and longitudinal curvature were informative at both 25 and 250 μM tubulin. Other features depended on concentration, including tip width at 25 μM and the number of hydrolyzed dimers at 250 μM. [Read the published abstract](https://pubmed.ncbi.nlm.nih.gov/35242287/#abstract).
 
-```bash
-./build_mac.sh                      # -> build/maddy
-# or, with CMake:
-cmake -B build && cmake --build build -j
-```
+## Run a simulation
 
-Linux / CPU only: `cmake -B build && cmake --build build -j` (Metal is switched off automatically).
-
-## Run
+Check out the Metal branch.
 
 ```bash
-cd examples/disassembly            # or examples/assembly
-../../build/maddy config.conf      # any key can be overridden: steps=1000 backend=cpu runnum=1
+git clone -b metal-opt https://github.com/klyshko/MT.git
+cd MT
 ```
 
-Outputs (relative to the run folder): `dcd/traj_<run>.dcd` (positions) and `.dcd_ang` (Euler
-angles), `dcd/hydrolysis.pdb` (GTP state in the occupancy column), `mt_len.dat` (tube length in
-nm per trajectory), `result_xyz.pdb` / `result_ang.pdb` (final frame). Visualize with VMD.
+**Apple Silicon.** With the Xcode Command Line Tools installed, build the Metal backend and run the flared paper disassembly example.
 
-Config files: `config.conf` (run control, files), `forcefield.conf` (potentials),
-`conditions.conf` (temperature, viscosity, concentration, hydrolysis). New keys in this branch:
-`backend` (`metal` | `cpu`), `LJ_regularization` (was the `REGULARIZATION` compile option),
-`max_walltime` (seconds; stop cleanly at the next stride) and `state_file` (e.g.
-`dcd/state_<run>.txt`: one line per frame with a 0 = GDP / 1 = GTP / 2 = reservoir code per
-particle), and the lattice-graph keys below.
-
-## Growth: free tubulin options
-
-Two keys of `config.conf` for growth runs with `is_const_conc yes` (defaults keep the original behaviour):
-
-- `free_association no` — two monomers that are both off the tube do not bond (no Morse attraction or bending between them), so free tubulin stays as single dimers and only adds to the microtubule. Best with `on_tube graph`, which also makes the chemostat count free tubulin from the contact graph.
-- `insert_region box` — the chemostat puts each new dimer at a random place inside the box, at least 8 nm from every particle. The default, `top`, inserts just above the box top; at the paper viscosity a dimer diffuses only ~15 nm in 200 us, so dimers inserted there need ~100 ms to reach a seed at the bottom of a 400 nm box.
-
-`examples/assembly_paper` is the paper growth set (D_long 16.5, D_lat 8.5, theta0 0.1, no hydrolysis, 30 uM) with both options, growing from a 3-dimer-layer seed (`initial/*_seed3_res300.pdb`: 78 seed monomers + 300 reservoir dimers).
-
-## Paper parameter set (MT shortening)
-
-`examples/disassembly_paper/` runs disassembly with the shortening force field of the CSBJ 2022
-paper (Table 1: D_long 12.0, D_lat 6.7 kcal/mol, a_lat 4.0 nm^-1, B_theta 1.7e3 pN nm/rad^2 =
-244.7 kcal/mol/rad^2, K 2.1e3 pN/nm = 302.2 kcal/mol/nm^2, theta0 0.1/0.2 rad for GTP/GDP,
-LJ eps 0.5 kcal/mol and sigma 3.5 nm) on a 39-dimer tube whose top 4 dimers start flared
-(`initial/xyz_78_flare4.pdb`, made with `scripts/make_flared.py`). Two deviations from the paper:
-B_psi = B_phi = 40000 kcal/mol/rad^2 instead of 80600, because 80600 is unstable at dt = 200 ps
-(see the comment in its forcefield.conf), and `on_tube graph`, so curled protofilaments keep GDP.
-
-## Microtubule length from the contact graph
-
-At every output frame the simulation builds the contact graph of each trajectory: every monomer
-has four binding sites (bottom, top, two lateral), and a site is bound to the partner whose Morse
-bond energy is below `-contact_energy_fraction * D` (default 0.5: longitudinal site distance
-< 0.41 nm, lateral < 0.25 nm, about 9 and 6 thermal standard deviations of an intact bond). The
-intra-dimer spring always counts as bound. Candidates come from the bond lists the simulation
-already keeps, so this costs O(N) per frame. From the graph (`src/sim/lattice_graph.cpp`):
-
-| quantity          | definition                                                                  |
-|-------------------|-----------------------------------------------------------------------------|
-| PF length         | monomers reached from each protofilament's lowest alpha along top-site bonds |
-| attached length   | up to the PF's highest monomer that still has a lateral bond to another PF   |
-| wall length       | consecutive monomers from the seed with all lateral sites bound (sites that are empty in a perfect lattice, i.e. the seam's 3-monomer stagger at the ends, are not required) |
-| closed tube       | smallest wall length = complete lateral rings (one broken bond ends it)     |
-| lattice/fragments | connected components: the one(s) holding the seeds vs. detached oligomers   |
-
-PF length minus attached length is the curled or peeled part at the tip. The closed-tube length
-is strict and reacts to single transient lateral breaks; attached length is the robust tube
-length. Unlike the old geometric criterion (`mt_len.dat`: monomers within a radius and tilt
-window, kept because hydrolysis and the barrier terms use it), these lengths follow actual bonds.
-
-Config keys (config.conf): `lattice_file` (default `lattice_<run>.dat`; `none` to switch off):
-one line per frame with the summary columns and the per-PF lengths in monomers (1 monomer = 4 nm);
-`graph_file` (default off, e.g. `dcd/graph_<run>.bin`): the full graph per frame (int32 partner
-per site, about 8 KB per frame for 520 monomers); `contact_energy_fraction` (default 0.5).
-`tools/lattice/read_graph.py` reads both files (`read_graph`, `read_lattice`, edge lists).
-
-`on_tube` (default `geometry`) decides which dimers count as part of the tube for hydrolysis
-(GTP -> GDP only on the tube) and nucleotide exchange (GDP -> GTP after two output frames off the
-tube). `geometry` is the original radius/tilt window, which also exchanges GDP in curled
-protofilaments that are still bonded (tilt > 1 rad). `graph` uses the contact graph: a dimer is
-on the tube while it is connected to a protofilament seed, so curled protofilaments stay GDP and
-only detached dimers and oligomers exchange. `mt_len.dat` keeps the geometric count either way.
-
-## Code layout
-
-```
-src/
-  physics/maddy_physics.h      force field, pair search, integrator, RNG -- shared by CPU and Metal
-  backend/backend.h            backend interface (buffers live in host/GPU shared memory)
-  backend/cpu/                 reference backend (loops over the shared kernel bodies)
-  backend/metal/               Metal kernels (.metal) and host code (.mm)
-  core/                        parameters (config parsing) and topology construction
-  sim/                         time loop; host-side analysis between output frames
-                               (tube length, free-tubulin reservoir, lattice contact graph)
-  io/                          PDB / DCD / XYZ readers and writers, trajectory output
-  util/                        config reader, error handling, timer, ran2
-examples/                      ready-to-run disassembly and assembly setups
-initial/, scripts/structs/     starting structures; scripts/ has generators and analysis
-tests/compare_backends.sh      CPU vs Metal trajectory comparison
-tools/viewer/, tools/lattice/  web trajectory viewer; lattice-graph file readers
+```bash
+./build_mac.sh
+(cd examples/disassembly_paper && ../../build/maddy config.conf backend=metal runnum=8 steps=100000 stride=10000)
 ```
 
-The Metal shaders are compiled at start-up from source embedded in the binary
-(`cmake/embed_metal.sh`), so the separate Xcode Metal toolchain is not needed.
+## Choose an experiment
 
-## Performance
+| Example | Starting system and question |
+|---|---|
+| [Paper disassembly](examples/disassembly_paper/) | A 13-protofilament tube with 39 dimers per protofilament and four flared dimers at each tip. Follow peeling and shortening. |
+| [Paper growth](examples/assembly_paper/) | A three-dimer-layer seed with a soluble tubulin reservoir at 30 μM. Follow incorporation at the growing end. |
+| [Assembly](examples/assembly/) and [disassembly](examples/disassembly/) | Smaller examples for exploring parameters and comparing backends. |
 
-Time stepping runs entirely on the GPU between output frames: one kernel (`maddy_run`) advances
-up to 1000 steps per dispatch with one threadgroup per trajectory, doing neighbour lists, bond
-search, hydrolysis Monte Carlo, forces and integration with only threadgroup barriers in between.
-Each thread keeps its particle's force and random-number state in registers for the whole batch;
-neighbours' positions and orientations (as quaternions) are cached in threadgroup memory. The
-host picks the first kernel variant that fits the trajectory size (printed at start-up):
+Each example has a `config.conf` for run control and points to force-field and solution-condition files. Run the executable from the example directory so relative paths resolve. The paper shortening example documents two choices for these simulations: reduced bending stiffness for the 200 ps timestep and contact-graph membership for nucleotide exchange. [Model parameters and observables](docs/model-and-backends.md).
 
-| variant           | threadgroup cache            | particles per thread | fits (Apple M4)  |
-|-------------------|------------------------------|----------------------|------------------|
-| `maddy_run_c2_o1` | positions + quaternions      | 1                    | up to 1024       |
-| `maddy_run_c2_o2` | positions + quaternions      | 2                    | up to 1024 *     |
-| `maddy_run_c1_o2` | positions                    | 2                    | up to 2048       |
-| `maddy_run_c0_o0` | none (state in device memory)| any                  | any              |
+## Inspect a trajectory
 
-\* only used if the GPU allows fewer than 1024 threads per threadgroup. `MADDY_RUN_VARIANT=<name>`
-forces a variant (testing). Thread count matters more than caching: halving the threads per
-trajectory costs ~40%, dropping the cache ~8%.
+From the repository root, run `python3 tools/viewer/serve.py`, then open **http://localhost:8000** and select the example or run folder. The viewer plays replicas together and plots microtubule length and GDP fraction. Positions are saved in `dcd/traj_<run>.dcd` and Euler angles in the matching `.dcd_ang` file. The starting PDB and position DCD can also be opened in VMD. [Viewer guide](tools/viewer/README.md).
 
-The excluded-volume list is a Verlet list of 7.6 nm (bond search radius 6.6 nm + 1 nm skin),
-rebuilt whenever a particle has moved more than half the skin since the last build, instead of a
-15 nm list rebuilt every `LJPairsUpdateFreq` steps. It holds every pair the forces and the bond
-search need at all times, so the dynamics are unchanged; bond lists are still rebuilt every
-`LJPairsUpdateFreq` steps. (`LJPairsCutoff` now caps the list radius; below 7.6 nm the original
-schedule-only rebuild is used.)
+For shortening runs, compare the length attached to the lattice with the length of the closed tube. A protofilament can remain connected to the seed after its tip has peeled outward. The lattice output records that distinction for each replica. [Contact-graph measurements](docs/model-and-backends.md#microtubule-length-from-the-contact-graph).
 
-10 disassembly replicas on an Apple M4, steps/s (first row: 60 s timed run; others: 30,000-step runs):
+## Metal performance
 
-| monomers per replica | before (metal-port) | now     | speed-up |
-|----------------------|---------------------|---------|----------|
-| 520 (`xyz_40`)       | 14,700              | 180,000 | 12x      |
-| 910 (`xyz_70`)       | 6,600               | 101,000 | 15x      |
-| 1040 (`xyz_60_20`)   | 5,600               | 81,000  | 15x      |
-| 1300 (`xyz_100`)     | 3,700               | 63,000  | 17x      |
-| 1560 (`xyz_120`)     | 2,700               | 45,000  | 17x      |
+![Speedup of the batched Metal kernel on an Apple M4, from 12.2× to 17.0× depending on bead count](docs/benchmarks/metal-speedup.svg)
 
-Throughput scales with GPU cores: each trajectory runs on one core, so on the 10-core M4 1 to 10
-replicas take the same time per step, and 11 to 20 take twice as long. Use a multiple of the core
-count.
+The original Metal port introduced in `3f28ceb` dispatched work step by step. Commit `0f462fb` moved batches of up to 1,000 steps onto the GPU, cached neighboring particles in threadgroup memory and introduced displacement-triggered neighbor lists. Each row compares the same structure and ten replicas on the same Apple M4. The original report gives rounded rates, with a 60-second timing for 520 beads and 30,000-step runs for the other sizes.
 
-### Where the time goes (profile, 10 x 520 monomers, M4)
+| Beads per replica | Initial Metal port, steps/s | Batched Metal, steps/s | Speedup |
+|---:|---:|---:|---:|
+| 520 | 14,700 | 180,000 | ≈12.2× |
+| 910 | 6,600 | 101,000 | ≈15.3× |
+| 1,040 | 5,600 | 81,000 | ≈14.5× |
+| 1,300 | 3,700 | 63,000 | ≈17.0× |
+| 1,560 | 2,700 | 45,000 | ≈16.7× |
 
-The Metal backend prints `GPU busy ... us per step` at the end of a run (GPU execution time from
-command-buffer timestamps). At 5.45 us per step the GPU is busy 96-99% of the wall time, so the
-host adds almost nothing. Compiling parts of the kernel out gives this approximate split:
+[Original M4 timing report](https://github.com/klyshko/MT/blob/0f462fb/README.md) · [M4 kernel profile](docs/model-and-backends.md#apple-metal-performance)
 
-| part                                              | us per step | share |
-|---------------------------------------------------|-------------|-------|
-| forces, excluded-volume (LJ) loop                 | 1.2         | 22%   |
-| forces, bonded terms (spring, Morse, bending)     | 0.7         | 13%   |
-| forces, rest (own frame sin/cos, list loads)      | 0.9         | 16%   |
-| random numbers in the integrator                  | 0.84        | 15%   |
-| two threadgroup barriers                          | 0.8         | 15%   |
-| rest of integration and cache refresh             | ~0.65       | 12%   |
-| loop, list rebuilds, hydrolysis, dispatch         | 0.37        | 7%    |
+On a separate Apple M1, a CUDA-inspired packed-position experiment at 1,014 beads and eight replicas measured **31,820 → 33,883 steps/s** after warm-up (+6.5%). The uncached control also showed run-to-run variability. The patch and data are available for replication. [Comparison of Metal and CUDA optimizations](https://github.com/klyshko/MT/blob/main/docs/benchmarks/backend-transfer.md).
 
-Each core is at its throughput limit with one 520-particle trajectory: running two smaller
-threadgroups per core does not raise replica-steps per second. Further speed-ups therefore have
-to remove work (cheaper random numbers, fewer LJ candidates, fewer barriers), not add parallelism.
+## Citation
 
-## Validation
+If you use MADDY in your research, please cite the model paper:
 
-The CPU backend was checked against the original CUDA kernels (run on CPU through a CUDA shim)
-from identical inputs and random seeds: trajectories agree to float round-off (max deviation
-~1e-5 nm in positions, ~1e-6 rad in angles over 300 steps of disassembly; same for assembly with
-reservoir insertion, walls and two trajectories). `tests/compare_backends.sh` checks Metal against
-the CPU backend.
+Evgenii Kliuchnikov, Eugene Klyshko, Maria S. Kelly, Artem Zhmurov, Ruxandra I. Dima, Kenneth A. Marx, and Valeri Barsegov (2022). **Microtubule assembly and disassembly dynamics model: Exploring dynamic instability and identifying features of Microtubules’ Growth, Catastrophe, Shortening, and Rescue.** *Computational and Structural Biotechnology Journal*, **20**, 953–974. [doi:10.1016/j.csbj.2022.01.028](https://doi.org/10.1016/j.csbj.2022.01.028).
 
-The batched GPU version was checked against the version before it on the CPU backend: without
-hydrolysis, disassembly trajectories are bit-identical over 2000 steps; assembly trajectories are
-bit-identical when lists are rebuilt every step (otherwise they differ only through the earlier
-LJ list update after reservoir insertion, see below). With hydrolysis, GDP accumulation over 10
-replicas matches within statistical noise.
+GitHub’s **Cite this repository** menu provides the preferred paper citation in APA and BibTeX. [Citation metadata](CITATION.cff).
 
-## Differences from the CUDA version
+## License and project history
 
-* Not ported yet: hydrodynamic interactions (`tea_on`), MPI.
-* Fixed: in static-bond mode (`is_assembly no`) the longitudinal bond list was sized for one
-  neighbour but filled with two, overwriting neighbouring entries.
-* Neighbour lists no longer write past their capacity when full.
-* Hydrolysis runs on the GPU with one Hybrid Taus stream per dimer instead of the host `rand()`,
-  so trajectories with hydrolysis are statistically, not bitwise, equivalent to the original.
-  Individual events are no longer printed; the log shows GDP dimer counts per frame.
-* Dimers inserted from the reservoir (`is_const_conc yes`) get excluded-volume forces from the
-  next step on; the original ignored them until the next scheduled list rebuild (up to
-  `LJPairsUpdateFreq` steps).
-* Other quirks of the original are kept on purpose and marked `ORIGINAL BEHAVIOUR` in the code.
+The [main branch](https://github.com/klyshko/MT/tree/main) also includes the native NVIDIA CUDA backend, local Linux and Modal recipes, and matched RTX benchmarks. MADDY software is distributed under the [MIT License](LICENSE). The original CUDA implementation, including its MPI and hydrodynamic-interaction options, is preserved on [old-cuda](https://github.com/klyshko/MT/tree/old-cuda).
