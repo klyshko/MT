@@ -193,8 +193,17 @@ def experiment(mode: str, configs: list[dict], gpu_requested: str) -> dict:
                 )
             ]
         for config in configs:
-            ref, refdir = run(config, "cpu")
+            if "reference_cuda_env" in config:
+                ref, refdir = run({**config, "env": config["reference_cuda_env"]})
+            else:
+                ref, refdir = run(config, "cpu")
             got, gotdir = run(config)
+            if "expected_paper_kernel" in config:
+                expected = int(config["expected_paper_kernel"])
+                if not any(f"paper={expected}" in k for k in got["kernel"]):
+                    raise AssertionError("Unexpected CUDA kernel in validation")
+                if not any("paper=0" in k for k in ref["kernel"]):
+                    raise AssertionError("Reference must use the generic CUDA kernel")
             checks = []
             for i in range(config.get("replicas", 8)):
                 for suffix, tolerance in [("dcd", 0.002), ("dcd_ang", 0.0002)]:
@@ -257,6 +266,8 @@ def experiment(mode: str, configs: list[dict], gpu_requested: str) -> dict:
                 worst = max(abs(u - v) for a, b in zip(x, y) for u, v in zip(a, b))
                 if not math.isfinite(worst) or worst > 0.0021:
                     raise AssertionError("final PDB differs")
+            got["reference_backend"] = ref["backend"]
+            got["reference_kernel"] = ref["kernel"]
             got["validation"] = checks
             results.append(got)
             print(json.dumps(got), flush=True)

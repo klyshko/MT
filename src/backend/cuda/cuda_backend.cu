@@ -1,6 +1,7 @@
 // Native CUDA implementation. Device state stays resident between output frames;
 // only host-visible observables and host-edited coordinates/flags cross PCIe.
 #include <cuda_runtime.h>
+#include <math_constants.h>
 
 #include <algorithm>
 #include <cstdlib>
@@ -50,6 +51,22 @@ __global__ __launch_bounds__(1024, 1) void wideKernel(DeviceData b, RunArgs args
                         b.latCount, b.latList, b.ljCount, b.ljList, b.fixed, b.extra, b.monType,
                         b.gtp, b.onTubule, b.onTubulePrev, b.rng, b.hydroRng, b.ljRef, b.ljFlag,
                         cache, threadIdx.x, blockIdx.x, blockDim.x);
+}
+// The paper trajectory fits one block. Fix its shape and common force switches at
+// compile time so indexing and inactive interactions disappear from the inner loop.
+__global__ __launch_bounds__(1024, 1) void paperKernel(DeviceData b, RunArgs args) {
+    extern __shared__ Float4 cache[];
+    DeviceParams params = cP;
+    params.Ntot = 1014;
+    params.maxHarmonic = 1;
+    params.maxLongitudinal = 8;
+    params.maxLateral = 16;
+    params.wallOn = params.barrier = params.noFreeBonds = params.ljRegularization = 0;
+    params.ljOn = params.isAssembly = 1;
+    run_steps<6, 1, true>(params, args, b.r, b.f, b.harmonicCount, b.harmonic, b.longCount,
+                          b.longList, b.latCount, b.latList, b.ljCount, b.ljList, b.fixed, b.extra,
+                          b.monType, b.gtp, b.onTubule, b.onTubulePrev, b.rng, b.hydroRng, b.ljRef,
+                          b.ljFlag, cache, threadIdx.x, blockIdx.x, 1024);
 }
 __global__ void energyKernel(DeviceData b) {
     const int p = blockIdx.x * blockDim.x + threadIdx.x;
@@ -284,10 +301,15 @@ private:
         bool wide = OWN == 1 && wideSetting == 1;
         const void* target = wide ? reinterpret_cast<const void*>(wideKernel<CACHE>)
                                   : reinterpret_cast<const void*>(runKernel<CACHE, OWN>);
+        const bool paper = CACHE == 6 && OWN == 1 && requestedThreads == 1024 && P_.Ntot == 1014 &&
+                           P_.maxHarmonic == 1 && P_.maxLongitudinal == 8 && P_.maxLateral == 16 &&
+                           !P_.wallOn && !P_.barrier && !P_.noFreeBonds && !P_.ljRegularization &&
+                           P_.ljOn == 1 && P_.isAssembly == 1 && setting("MADDY_CUDA_PAPER", 1);
+        if (paper) target = reinterpret_cast<const void*>(paperKernel);
         CUDA_CHECK(cudaFuncGetAttributes(&attr, target));
         // Registers are allocated in warp-sized granules. If native compilation exceeds
         // the block budget, try the launch-bounded kernel before reducing parallelism.
-        if (OWN == 1 && wideSetting < 0 &&
+        if (!paper && OWN == 1 && wideSetting < 0 &&
             requestedThreads * ((attr.numRegs + 7) / 8 * 8) > props_.regsPerBlock) {
             wide = true;
             target = reinterpret_cast<const void*>(wideKernel<CACHE>);
@@ -309,8 +331,10 @@ private:
         kernel_ = target;
         threads_ = requestedThreads;
         sharedBytes_ = bytes;
-        printf("CUDA kernel: cache=%d own=%d threads=%d registers=%d shared=%zu bytes wide=%d\n",
-               CACHE, OWN, threads_, attr.numRegs, sharedBytes_, wide);
+        printf(
+            "CUDA kernel: cache=%d own=%d threads=%d registers=%d shared=%zu bytes wide=%d "
+            "paper=%d\n",
+            CACHE, OWN, threads_, attr.numRegs, sharedBytes_, wide, paper);
     }
     void chooseKernel() {
         const int forcedCache = setting("MADDY_CUDA_CACHE", -1);

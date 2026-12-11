@@ -174,7 +174,48 @@ __device__ __forceinline__ Coord force_on(int p, int base, const DeviceParams& P
     }
 }
 
-template <int CACHE, int OWN, typename CoordPtr>
+// Build the exact list in ascending particle order. Adjacent bead IDs are often
+// neighbors along a protofilament. Skip a group only when its entire z interval
+// lies outside the search sphere. The test is valid after peeling or fragmentation.
+__device__ __forceinline__ void build_paper_lj(const DeviceParams& P, int base, int tid,
+                                               md_soa_pos pos, const md_u8* extra, int* counts,
+                                               int* neighbors, Float4* refs) {
+    constexpr int group = 8, n = 1014, groups = (n + group - 1) / group;
+    __shared__ float2 bounds[groups];
+    const bool active = tid < n;
+    const V3 r = active ? pos[tid] : v3(0, 0, 0);
+    float lo = active ? r.z : CUDART_INF_F, hi = active ? r.z : -CUDART_INF_F;
+    for (int offset = group / 2; offset; offset /= 2) {
+        lo = fminf(lo, __shfl_xor_sync(0xffffffff, lo, offset));
+        hi = fmaxf(hi, __shfl_xor_sync(0xffffffff, hi, offset));
+    }
+    if (active && tid % group == 0) bounds[tid / group] = make_float2(lo, hi);
+    __syncthreads();
+    if (!active) return;
+    const int p = base + tid;
+    refs[p] = Float4{r.x, r.y, r.z, 0};
+    int count = 0;
+    const float cut2 = P.ljListCutoff * P.ljListCutoff;
+    if (!extra[p]) {
+        for (int g = 0; g < groups; ++g) {
+            const float2 interval = bounds[g];
+            const float dz = fmaxf(0.f, fmaxf(interval.x - r.z, r.z - interval.y));
+            if (dz * dz >= cut2) continue;
+#pragma unroll
+            for (int lane = 0; lane < group; ++lane) {
+                const int j = g * group + lane;
+                if (j >= n) break;
+                const V3 q = pos[j];
+                const float d2 = md_sq(r.x - q.x) + md_sq(r.y - q.y) + md_sq(r.z - q.z);
+                if (d2 < cut2 && tid != j && count < P.maxLJ)
+                    neighbors[md_lj_slot(P, p, count++)] = j;
+            }
+        }
+    }
+    counts[p] = count;
+}
+
+template <int CACHE, int OWN, bool PAPER, typename CoordPtr>
 __device__ __forceinline__ void run_steps_body(
     const DeviceParams& P, const RunArgs& A, CoordPtr r, Coord* f, const int* harmonicCount,
     const int* harmonic, int* longCount, int* longList, int* latCount, int* latList, int* ljCount,
@@ -203,21 +244,34 @@ __device__ __forceinline__ void run_steps_body(
     int ljPhase = A.ljPhase, hydroPhase = A.hydroPhase;
     bool stepIsZero = A.stepIsZero != 0;
 
+    // Each block owns one trajectory. Fold its displacement test into the existing
+    // integration barrier, then publish the result once at the batch boundary.
+    int moved = PAPER ? ljFlag[traj] : 0;
     for (int k = 0; k < A.nsteps; k++) {
         if (k > 0 || A.prepFirst) {
             const bool lists = ljPhase == 0;
             // With a Verlet skin the LJ list is rebuilt only when a particle moved too far (it
             // then always holds every pair the bond search and the forces need); without one,
             // on the original schedule.
-            const bool rebuildLJ =
-                P.ljOn && (ljFlag[traj] != 0 || (lists && P.ljRebuildDisp2 < 0.0f));
+            const bool rebuildLJ = P.ljOn && ((PAPER ? moved : ljFlag[traj]) != 0 ||
+                                              (lists && P.ljRebuildDisp2 < 0.0f));
             const bool hydro = P.hydrolysis && !stepIsZero && hydroPhase == 0;
             if (lists || rebuildLJ || hydro) {
-                __syncthreads();  // everyone has read ljFlag
-                if (tid == 0) ljFlag[traj] = 0;
+                if constexpr (PAPER) {
+                    moved = 0;
+                } else {
+                    __syncthreads();  // everyone has read ljFlag
+                    if (tid == 0) ljFlag[traj] = 0;
+                }
+                if constexpr (PAPER) {
+                    if (rebuildLJ)
+                        build_paper_lj(P, base, tid,
+                                       md_soa_pos{reinterpret_cast<float*>(tgPos), P.Ntot}, extra,
+                                       ljCount, ljList, ljRef);
+                }
                 for (int p = base + tid; p < end; p += tpg) {
                     // The bond search of p reads only p's own LJ list: no barrier needed.
-                    if (rebuildLJ) {
+                    if (!PAPER && rebuildLJ) {
                         if constexpr (CACHE >= 3)
                             md_build_lj(p, P, r, ljCount, ljList, extra,
                                         md_soa_pos{reinterpret_cast<float*>(tgPos), P.Ntot}, ljRef);
@@ -259,8 +313,14 @@ __device__ __forceinline__ void run_steps_body(
                 const int p = base + tid + o * tpg;
                 if (p < end) {
                     md_integrate_with(p, P, r, fo[o], fixed, extra, sx[o], sa[o]);
-                    if (CACHE > 0) cache_particle<CACHE>(tgPos, tgQuat, p - base, r[p], P.Ntot);
-                    if (md_lj_moved(p, P, r, ljRef)) atomicExch(ljFlag + traj, 1);
+                    if constexpr (CACHE > 0 && !PAPER)
+                        cache_particle<CACHE>(tgPos, tgQuat, p - base, r[p], P.Ntot);
+                    if (md_lj_moved(p, P, r, ljRef)) {
+                        if constexpr (PAPER)
+                            moved = 1;
+                        else
+                            atomicExch(ljFlag + traj, 1);
+                    }
                 }
             }
         } else {
@@ -269,17 +329,30 @@ __device__ __forceinline__ void run_steps_body(
                 md_integrate_with(p, P, r, f[p], fixed, extra, s1, s2);
                 rng[p] = s1;
                 rng[p + total] = s2;
-                if (CACHE > 0) cache_particle<CACHE>(tgPos, tgQuat, p - base, r[p], P.Ntot);
-                if (md_lj_moved(p, P, r, ljRef)) atomicExch(ljFlag + traj, 1);
+                if constexpr (CACHE > 0 && !PAPER)
+                    cache_particle<CACHE>(tgPos, tgQuat, p - base, r[p], P.Ntot);
+                if (md_lj_moved(p, P, r, ljRef)) {
+                    if constexpr (PAPER)
+                        moved = 1;
+                    else
+                        atomicExch(ljFlag + traj, 1);
+                }
             }
         }
-        __syncthreads();
+        if constexpr (PAPER)
+            moved = __syncthreads_or(moved);
+        else
+            __syncthreads();
 
         if (++ljPhase == P.ljPairsUpdateFreq) ljPhase = 0;
         if (P.hydrolysis && ++hydroPhase == P.hydroStep) hydroPhase = 0;
         stepIsZero = false;
     }
 
+    if constexpr (PAPER) {
+        __syncthreads();  // prep-only batches can skip the integration barrier
+        if (tid == 0) ljFlag[traj] = moved;
+    }
     if (OWN > 0) {
         for (int o = 0; o < OWN; o++) {
             const int p = base + tid + o * tpg;
@@ -291,7 +364,7 @@ __device__ __forceinline__ void run_steps_body(
     }
 }
 
-template <int CACHE, int OWN>
+template <int CACHE, int OWN, bool PAPER = false>
 __device__ __forceinline__ void run_steps(
     const DeviceParams& P, const RunArgs& A, Coord* r, Coord* f, const int* harmonicCount,
     const int* harmonic, int* longCount, int* longList, int* latCount, int* latList, int* ljCount,
@@ -306,10 +379,11 @@ __device__ __forceinline__ void run_steps(
         __syncthreads();
     }
 
-#define STEP_BODY(R)                                                                               \
-    run_steps_body<CACHE, OWN>(P, A, R, f, harmonicCount, harmonic, longCount, longList, latCount, \
-                               latList, ljCount, ljList, fixed, extra, monType, gtp, onTubule,     \
-                               onTubulePrev, rng, hydroRng, ljRef, ljFlag, tgPos, tid, traj, tpg)
+#define STEP_BODY(R)                                                                             \
+    run_steps_body<CACHE, OWN, PAPER>(P, A, R, f, harmonicCount, harmonic, longCount, longList,  \
+                                      latCount, latList, ljCount, ljList, fixed, extra, monType, \
+                                      gtp, onTubule, onTubulePrev, rng, hydroRng, ljRef, ljFlag, \
+                                      tgPos, tid, traj, tpg)
     if constexpr (CACHE >= 5) {
         const md_shared_coords cached{reinterpret_cast<float*>(tgPos), P.Ntot, base};
         STEP_BODY(cached);
